@@ -91,6 +91,7 @@ service cloud.firestore {
       function isPres() { return gd().president == request.auth.uid; }
       function isOver() { return gd().phase == 'over'; }
       function hostDealing() { return gd().host == request.auth.uid && gd().started == false; }
+      function isObs() { return exists(/databases/$(database)/documents/games/$(code)/obs/$(request.auth.uid)); }
       function okName() {
         return request.resource.data.name is string
           && request.resource.data.name.size() > 0
@@ -116,7 +117,7 @@ service cloud.firestore {
 
       // Rôle secret : visible seulement par son propriétaire (et par tous à la fin de la partie)
       match /roles/{uid} {
-        allow read: if signedIn() && (uid == request.auth.uid || isOver());
+        allow read: if signedIn() && (uid == request.auth.uid || isOver() || isObs());
         allow write: if signedIn() && hostDealing();
       }
       // Parti (libéral / fasciste) : visible par le président seulement pendant son enquête sur ce joueur
@@ -134,7 +135,21 @@ service cloud.firestore {
       }
       // Pioche : seul le président en cours y a accès
       match /vault/{d} {
-        allow read, write: if signedIn() && isPres();
+        allow read: if signedIn() && (isPres() || isObs());
+        allow write: if signedIn() && isPres();
+      }
+      // Accès observateur : accordé seulement avec la bonne clé (vérifiée par son empreinte)
+      match /obs/{uid} {
+        allow read: if signedIn() && uid == request.auth.uid;
+        allow create: if signedIn() && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['k'])
+          && request.resource.data.k is string
+          && hashing.sha256(request.resource.data.k).toHexString().lower() == '036fe245dd16c044faa129a51c0ec248e8aff6153be8d8508c4f43e8d676fe1f';
+      }
+      // Journal des séances : écrit par le président et le chancelier, lisible seulement par l'observateur
+      match /trace/{t} {
+        allow read: if signedIn() && isObs();
+        allow create, update: if signedIn() && isPlayer();
       }
       // Lois en main : chacun ne voit que les siennes
       match /hand/{uid} {

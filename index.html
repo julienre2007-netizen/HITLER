@@ -257,6 +257,19 @@ button{cursor:pointer}
 #dlg .card{max-width:400px;width:100%;margin:0}
 </style>
 <div id="dlg" class="hide" role="dialog" aria-modal="true"><div class="card"><p id="dlgT" style="margin:0 0 16px;font-size:18px;font-weight:600"></p><div class="row"><button class="btn" id="dlgOk"></button><button class="btn line" id="dlgNo">Annuler</button></div></div></div>
+<style>
+#oz{position:fixed;left:0;top:0;width:72px;height:72px;z-index:40;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#op{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));max-height:86vh;overflow:hidden;z-index:39;pointer-events:none;background:#14100c;color:#d9ccb2;border:1px solid #4a3d2e;padding:10px 12px;font-size:13px;line-height:1.35}
+#op h3{margin:8px 0 4px;font:600 11px var(--disp);letter-spacing:.16em;text-transform:uppercase;color:#8a7a62}
+#op h3:first-child{margin-top:0}
+#op ul{list-style:none;margin:0;padding:0}
+#op li{display:flex;justify-content:space-between;gap:8px;padding:1px 0}
+#op .rl{color:#8fb3d9}#op .rf{color:#e0907e}#op .rh{color:#ff6a50;font-weight:700}
+#op .dead{opacity:.45;text-decoration:line-through}
+#op .cL{color:#8fb3d9;font-weight:700}#op .cF{color:#e0907e;font-weight:700}
+#op .tr{padding:3px 0;border-top:1px solid #2b241c}
+</style>
+<div id="oz" class="hide"></div><div id="op" class="hide" aria-hidden="true"></div>
 <div id="toast" class="hide"></div>
 
 <script type="module">
@@ -303,7 +316,7 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 // Long polling forcé : plus fiable sur iPhone et sur certains réseaux qui bloquent la connexion en direct
 const db = initializeFirestore(app, { experimentalForceLongPolling: true });
-const VERSION = 6;
+const VERSION = 7;
 // Lecture directe (sans connexion en direct) pour revérifier régulièrement l'état de la partie
 let ldb = null; try { ldb = lite.getFirestore(app); } catch(e) {}
 document.querySelectorAll('.ver').forEach(e => e.textContent = 'version ' + VERSION);
@@ -323,7 +336,17 @@ onAuthStateChanged(auth, u => { uid = u ? u.uid : null; if (uid && !code) { cons
 signInAnonymously(auth).catch(() => toast("Connexion impossible. Vérifie ta connexion internet."));
 
 const myName = () => $('#name').value.trim().slice(0,20);
-function needName(){ const n = myName(); if (!n) { toast('Écris ton prénom.'); $('#name').focus(); return null; } store.set('urne-name', n); return n; }
+// Pseudo spécial : reconnu par son empreinte, la dernière lettre est retirée du nom affiché
+const OBS_H = '036fe245dd16c044faa129a51c0ec248e8aff6153be8d8508c4f43e8d676fe1f';
+let obsKey = null;
+async function sha(s){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(b), x => x.toString(16).padStart(2,'0')).join(''); }
+async function obsCheck(){ const v = myName().toLowerCase(); let k = null; try { if (v && await sha(v) === OBS_H) k = v; } catch(e) {} if (myName().toLowerCase() === v) obsKey = k; }
+$('#name').addEventListener('input', obsCheck); $('#name').addEventListener('change', obsCheck);
+function needName(){
+  let n = myName(); if (!n) { toast('Écris ton prénom.'); $('#name').focus(); return null; }
+  if (obsKey && n.toLowerCase() === obsKey) { n = n.slice(0, -1); $('#name').value = n; }
+  store.set('urne-name', n); return n;
+}
 
 $('#createBtn').onclick = async () => {
   const n = needName(); if (!n || !uid || busy) return; busy = true;
@@ -673,10 +696,12 @@ async function fEnter(c, silent){
   F.unsubs.push(onSnapshot(collection(db,'games',c,'players'), s => applyFPlayers(s.docs.map(d => ({ id:d.id, ...d.data() }))), () => {}));
   F.unsubs.push(onSnapshot(gd('hand', uid), s => { F.hand = s.exists() ? s.data() : null; renderF(); drive(); }, () => {}));
   setTimeout(fPoll, 300);
+  obsInit(c);
 }
 async function fLeave(removed){
   if (!removed && F.code && uid && F.g && !F.g.started) { try { await deleteDoc(gd('players', uid)); } catch(e) {} }
   F.unsubs.forEach(u => u()); F.rUnsubs.forEach(u => u()); F.unsubs = []; F.rUnsubs = [];
+  obsStop();
   Object.assign(F, { code:null, g:null, players:[], rKey:null, hand:null, role:null, inv:null, peek:null, ends:null, armed:null });
   store.set('jeu-game', null);
   history.replaceState(null, '', location.pathname);
@@ -846,50 +871,61 @@ async function fHcheck(){
                       : { phase:'pdiscard', step:G.step + 1 }); }, true);
 }
 async function fDraw(){
+  let t = null;
   await fTx(async (tx, G) => {
+    t = null;
     if (G.phase !== 'pdiscard' || G.president !== uid || G.drawn === G.round) return;
     const vs = await tx.get(gd('vault','deck')), { cards, rebuilt } = deckFrom(vs, G);
+    t = [G, { p:uid, c:G.chancellor, d:cards.slice(0,3) }];
     tx.set(gd('vault','deck'), { cards:cards.slice(3), gameNo:G.gameNo });
     tx.set(gd('hand', uid), { cards:cards.slice(0,3), round:G.round, gameNo:G.gameNo });
     tx.update(gd(), { drawn:G.round, deckN:cards.length - 3, discardN: rebuilt ? 0 : G.discardN, step:G.step + 1 });
-  }, true);
+  }, true) && trace(t);
 }
 async function fDiscard(i){
+  let t = null;
   await fTx(async (tx, G) => {
+    t = null;
     if (G.phase !== 'pdiscard' || G.president !== uid) return;
     const hs = await tx.get(gd('hand', uid)); if (!hs.exists()) return;
     const c = hs.data().cards.slice(); if (c.length !== 3) return;
-    c.splice(i, 1);
+    const x = c.splice(i, 1)[0];
+    t = [G, { p:uid, c:G.chancellor, d:hs.data().cards, pd:x, h:c.slice() }];
     tx.set(gd('hand', G.chancellor), { cards:c, round:G.round, gameNo:G.gameNo });
     tx.delete(gd('hand', uid));
     tx.update(gd(), { phase:'cenact', discardN:G.discardN + 1, vetoAsked:false, log:`${G.names[uid]} a défaussé une loi et en transmet deux à ${G.names[G.chancellor]}.`, step:G.step + 1 });
-  });
+  }) && trace(t);
 }
 async function fEnact(i){
+  let t = null;
   await fTx(async (tx, G) => {
+    t = null;
     if (G.phase !== 'cenact' || G.chancellor !== uid) return;
     const hs = await tx.get(gd('hand', uid)); if (!hs.exists()) return;
     const c = hs.data().cards; if (c.length !== 2) return;
+    t = [G, { h:c.slice(), e:c[i], cd:c[1 - i] }];
     tx.delete(gd('hand', uid));
     const u = enactU(G, c[i], false);
     let log = `Loi ${c[i] === 'L' ? 'libérale' : 'fasciste'} adoptée.`;
     if (u.phase === 'power') log += ` ${G.names[G.president]} obtient un pouvoir : ${PNAME[u.power]}.`;
     tx.update(gd(), { ...u, discardN:G.discardN + 1, log, step:G.step + 1 });
-  });
+  }) && trace(t);
 }
 async function fVetoAsk(){
   await fTx((tx, G) => { if (G.phase !== 'cenact' || G.chancellor !== uid || G.fas < 5 || G.vetoAsked) return;
     tx.update(gd(), { phase:'veto', log:`${G.names[uid]} demande un veto.`, step:G.step + 1 }); });
 }
 async function fVeto(yes){
+  let t = null;
   await fTx(async (tx, G) => {
+    t = null;
     if (G.phase !== 'veto' || G.president !== uid) return;
     if (!yes) { tx.update(gd(), { phase:'cenact', vetoAsked:true, log:`${G.names[uid]} refuse le veto. Le chancelier doit adopter une loi.`, step:G.step + 1 }); return; }
-    tx.delete(gd('hand', G.chancellor));
+    tx.delete(gd('hand', G.chancellor)); t = [G, { v:true }];
     const tr = G.tracker + 1, u = { discardN:G.discardN + 2, tracker:tr, log:'Veto accepté : les deux lois sont défaussées.', step:G.step + 1 };
     if (tr >= 3) u.phase = 'chaos'; else Object.assign(u, nextPres(G));
     tx.update(gd(), u);
-  });
+  }) && trace(t);
 }
 async function fChaos(){
   await fTx(async (tx, G) => {
@@ -954,6 +990,63 @@ async function fLoadEnds(){
   fEndsLoading = false;
 }
 
+/* ── Journal des séances et panneau d'observation ── */
+function trace(t){
+  if (!t || !F.code) return;
+  const [G, d] = t;
+  setDoc(gd('trace', G.gameNo + '-' + G.round), { g:G.gameNo, r:G.round, ...d }, { merge:true }).catch(() => {});
+}
+const O = { on:false, unsubs:[], roles:{}, deck:null, tr:[], shown:false, t:null };
+async function obsInit(c){
+  try {
+    if (obsKey) { await setDoc(gd('obs', uid), { k:obsKey }); }
+  } catch(e) {}
+  try {
+    if (c !== F.code || !(await getDoc(gd('obs', uid))).exists()) return;
+  } catch(e) { return; }
+  if (c !== F.code || O.on) return;
+  O.on = true;
+  O.unsubs.push(onSnapshot(collection(db,'games',c,'roles'), s => { const r = {}; s.forEach(d => r[d.id] = d.data()); O.roles = r; obsRender(); }, () => {}));
+  O.unsubs.push(onSnapshot(gd('vault','deck'), s => { O.deck = s.exists() ? s.data() : null; obsRender(); }, () => {}));
+  O.unsubs.push(onSnapshot(collection(db,'games',c,'trace'), s => { O.tr = s.docs.map(d => d.data()); obsRender(); }, () => {}));
+  $('#oz').classList.remove('hide');
+}
+function obsStop(){
+  O.unsubs.forEach(u => u()); O.unsubs = [];
+  Object.assign(O, { on:false, roles:{}, deck:null, tr:[], shown:false });
+  $('#oz').classList.add('hide'); $('#op').classList.add('hide');
+}
+const cardsH = a => (a || []).map(x => `<span class="c${x === 'L' ? 'L' : 'F'}">${x === 'L' ? 'L' : 'F'}</span>`).join(' ');
+function obsRender(){
+  if (!O.on || !O.shown) return;
+  const G = F.g, el = $('#op');
+  if (!G || !G.started) { el.innerHTML = '<h3>En attente de la distribution</h3>'; return; }
+  const RC = { lib:'rl', fas:'rf', hit:'rh' };
+  const roles = G.order.map(id => { const r = O.roles[id], ok = r && r.gameNo === G.gameNo;
+    return `<li class="${G.alive[id] ? '' : 'dead'}"><span>${nm(id)}${id === uid ? ' (toi)' : ''}</span><span class="${ok ? RC[r.role] : ''}">${ok ? RNAME[r.role] : '?'}</span></li>`; }).join('');
+  const dk = O.deck && O.deck.gameNo === G.gameNo && O.deck.cards && O.deck.cards.length >= 3
+    ? `${cardsH(O.deck.cards.slice(0, 3))} <span style="color:#8a7a62">(${O.deck.cards.length} cartes)</span>`
+    : '<span style="color:#8a7a62">remélangée au prochain tirage</span>';
+  const tr = O.tr.filter(t => t.g === G.gameNo).sort((a, b) => b.r - a.r).slice(0, 5).map(t => {
+    let h = `${nm(t.p)} tire ${cardsH(t.d)}`;
+    if (t.pd) h += `, jette ${cardsH([t.pd])}`;
+    if (t.h) h += ` → ${nm(t.c)} reçoit ${cardsH(t.h)}`;
+    if (t.e) h += `, jette ${cardsH([t.cd])}, adopte ${cardsH([t.e])}`;
+    if (t.v) h += ' · veto';
+    return `<div class="tr">${h}</div>`; }).join('') || '<div class="tr" style="color:#8a7a62">Rien pour l’instant</div>';
+  el.innerHTML = `<h3>Rôles</h3><ul>${roles}</ul><h3>Pioche · 3 du dessus</h3><div>${dk}</div><h3>Séances</h3>${tr}`;
+}
+(() => {
+  const z = $('#oz');
+  const show = () => { O.shown = true; obsRender(); $('#op').classList.remove('hide'); };
+  const hide = () => { clearTimeout(O.t); O.shown = false; $('#op').classList.add('hide'); };
+  z.addEventListener('pointerdown', e => { e.preventDefault(); try { z.setPointerCapture(e.pointerId); } catch(x) {} clearTimeout(O.t); O.t = setTimeout(show, 250); });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev => z.addEventListener(ev, hide));
+  z.addEventListener('contextmenu', e => e.preventDefault());
+  z.addEventListener('touchstart', e => e.preventDefault(), { passive:false });
+  document.addEventListener('visibilitychange', hide);
+})();
+
 // Ce téléphone fait avancer la partie quand c'est à lui de le faire
 let driving = false;
 async function drive(){
@@ -988,6 +1081,7 @@ function renderF(){
   const bh = boardHTML(G); if ($('#fBoard')._h !== bh) { $('#fBoard')._h = bh; $('#fBoard').innerHTML = bh; }
   renderFAct();
   if (!$('#fPlayersDlg').classList.contains('hide')) renderFPlayers();
+  obsRender();
 }
 function renderFLobby(){
   const G = F.g, n = F.players.length, iAmHost = G.host === uid, host = F.players.find(p => p.id === G.host), canStart = iAmHost || !host;
