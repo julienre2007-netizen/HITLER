@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Urne secrète</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Urne">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1b1a17">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" href="data:image/png;base64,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">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Ambiance : dossier secret des années 30 — papier jauni, rouge et bleu, gros titres condensés */
+:root{--night:#1b1a17;--night2:#26241f;--paper:#efe4cc;--paper2:#e3d4b4;--ink:#1b1a17;--mute:#6b604c;--red:#c2412d;--red2:#9d2f1f;--blue:#2f6aa3;--blue2:#235283;--line:#cdbb94}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--night);color:var(--paper);font:16px/1.45 "Roboto Condensed",system-ui,sans-serif}
+body{min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:radial-gradient(120% 60% at 50% 0,#33302a 0,var(--night) 70%) fixed}
+h1,h2,.big{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:.02em;line-height:.95;margin:0}
+button,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+.card{background:var(--paper);color:var(--ink);border-radius:6px;padding:18px;margin-top:14px;box-shadow:0 2px 0 var(--paper2),0 14px 30px -18px #000;position:relative}
+.card h2{font-size:30px}
+.lbl{display:block;font-weight:700;font-size:14px;text-transform:none;margin:14px 0 6px;color:var(--mute)}
+.in{width:100%;min-height:50px;padding:10px 14px;border:2px solid var(--line);border-radius:6px;background:#fbf6ea;color:var(--ink)}
+.in:focus,.btn:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:6px;font-weight:700;font-size:18px;background:var(--ink);color:var(--paper)}
+.btn.red{background:var(--red);color:#fff}.btn.blue{background:var(--blue);color:#fff}
+.btn.line{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn.small{min-height:44px;font-size:16px;width:auto;padding:0 16px}
+.btn[disabled]{opacity:.5}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.mute{color:var(--mute)}.center{text-align:center}
+.stampbar{height:10px;background:repeating-linear-gradient(90deg,var(--red) 0 24px,var(--ink) 24px 28px,var(--blue) 28px 52px,var(--ink) 52px 56px);border-radius:3px}
+.hide{display:none!important}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--paper);color:var(--ink);padding:12px 18px;border-radius:6px;max-width:92vw;font-weight:600;z-index:20;box-shadow:0 10px 30px -10px #000}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+
+<style>
+.hero{text-align:center;padding:26px 0 6px}
+.hero h1{font-size:64px;color:var(--paper)}
+.hero h1 span{color:var(--red)}
+.hero p{margin:8px 0 0;color:#cbbf9f}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin:18px 0 4px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.code-in{text-align:center;font-family:"Bebas Neue",sans-serif;font-size:34px;letter-spacing:.25em;text-transform:uppercase;padding-left:.25em}
+</style>
+<div class="wrap" id="home">
+  <div class="hero"><h1>Urne <span>secrète</span></h1><p>Votes à bulletin secret pour vos parties</p></div>
+  <div class="stampbar" style="margin-top:16px"></div>
+  <div class="card">
+    <label class="lbl" for="name" style="margin-top:0">Ton prénom</label>
+    <input class="in" id="name" maxlength="20" autocomplete="nickname" placeholder="Ex. Julien">
+    <div style="margin-top:14px"><button class="btn red" id="createBtn">Créer une partie</button></div>
+    <div class="or">ou rejoindre une partie</div>
+    <label class="lbl" for="codeIn">Code de la partie</label>
+    <input class="in code-in" id="codeIn" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123">
+    <div style="margin-top:12px"><button class="btn blue" id="joinBtn">Rejoindre</button></div>
+  </div>
+  <p class="center mute" style="color:#a99d80;font-size:14px;margin:14px 0 0">Pour toute la soirée : un seul code, puis « Nouvelle partie » entre chaque partie.</p>
+  <p class="center mute" id="homeNote" style="color:#a99d80;font-size:14px;margin-top:18px">Aucun compte à créer. Personne ne sait qui a voté quoi.</p>
+  <p class="center ver" style="color:#6f6656;font-size:12px;margin:8px 0 0"></p>
+</div>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top .big{font-size:22px;color:#cbbf9f}
+.codebox{font-family:"Bebas Neue",sans-serif;font-size:30px;letter-spacing:.18em;color:var(--paper);background:transparent;border:2px dashed #5b5446;border-radius:6px;padding:4px 12px;min-height:44px}
+.role{min-height:120px;display:flex;flex-direction:column;justify-content:center}
+.role .face{font-family:"Bebas Neue",sans-serif;font-size:56px;line-height:1;text-align:center}
+.role.lib{background:#d9e5f0}.role.lib .face{color:var(--blue2)}
+.role.fas{background:#f2d6cc}.role.fas .face{color:var(--red2)}
+.role.hit{background:#2b2723;color:var(--paper)}.role.hit .face{color:#ff6b55}.role.hit .mute{color:#c9bc9c}
+.veil{width:100%;min-height:96px;border:2px dashed var(--line);border-radius:6px;background:repeating-linear-gradient(45deg,#e7dbc0 0 10px,#efe4cc 10px 20px);font-weight:700;font-size:18px;color:var(--ink)}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pk{min-height:52px;border-radius:6px;border:2px solid var(--line);background:#fbf6ea;font-weight:700;color:var(--ink)}
+.pk.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.tag{position:absolute;top:-10px;left:14px;background:var(--red);color:#fff;font-family:"Bebas Neue",sans-serif;font-size:16px;letter-spacing:.08em;padding:2px 10px;border-radius:3px}
+.tag.blue{background:var(--blue)}.tag.dark{background:var(--ink)}
+.vote{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+.vb{min-height:150px;border:0;border-radius:8px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25);transition:transform .1s}
+.vb:active{transform:translateY(2px)}
+.vb b{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:62px;line-height:1}
+.vb span{font-weight:600;font-size:15px;opacity:.9}
+.vb.ja{background:var(--blue)}.vb.nein{background:var(--red)}
+.vb.armed{outline:4px solid var(--ink);outline-offset:3px}
+.stamp{display:inline-block;border:5px solid var(--red);color:var(--red);font-family:"Bebas Neue",sans-serif;font-size:58px;line-height:1;padding:8px 22px 4px;border-radius:8px;transform:rotate(-7deg);animation:thump .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes thump{from{transform:rotate(-20deg) scale(2.2);opacity:0}to{transform:rotate(-7deg) scale(1);opacity:1}}
+.dots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 4px}
+.dot{width:20px;height:20px;border-radius:50%;border:3px solid var(--line)}.dot.f{background:var(--ink);border-color:var(--ink)}
+.verdict{font-family:"Bebas Neue",sans-serif;font-size:58px;line-height:1;text-align:center}
+.verdict.ok{color:var(--blue2)}.verdict.ko{color:var(--red2)}
+.tally{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.tally div{border-radius:6px;padding:10px;text-align:center;color:#fff}.tally b{display:block;font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:46px;line-height:1}
+.players{list-style:none;margin:0;padding:0}
+.players li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.players li:last-child{border-bottom:0}
+.st{font-size:14px;font-weight:700;white-space:nowrap}
+.st.v{color:var(--red2)}.st.w{color:var(--mute)}.st.d{color:var(--mute);text-decoration:line-through}
+.dead-name{text-decoration:line-through;color:var(--mute)}
+.x{min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--mute);font-size:13px}
+.lobby-n{font-family:"Bebas Neue",sans-serif;font-size:84px;line-height:.9;text-align:center;color:var(--ink)}
+.lobby-code{font-family:"Bebas Neue",sans-serif;font-size:44px;letter-spacing:.2em;text-align:center;padding-left:.2em;border:2px dashed var(--line);border-radius:6px;margin:10px 0 0}
+.linkbtn{background:none;border:0;color:#cbbf9f;text-decoration:underline;min-height:44px;font-size:15px}
+</style>
+<div class="wrap hide" id="game">
+  <div class="top">
+    <div><div class="big" style="font-size:16px;color:#a99d80">Soirée</div><div class="big" id="gameNo" style="font-size:34px;color:var(--paper)">Partie 1</div></div>
+    <button class="codebox" id="shareBtn" aria-label="Partager le code de la partie"></button>
+  </div>
+
+  <div class="card hide" id="lobbyCard"></div>
+
+  <div class="card role" id="roleCard"></div>
+
+  <div class="card" id="voteCard"></div>
+
+  <div class="card">
+    <span class="tag dark" id="playersTag">Joueurs</span>
+    <ul class="players" id="players" style="margin-top:6px"></ul>
+  </div>
+
+  <div style="margin-top:16px;display:grid;gap:10px">
+    <button class="btn line" id="deadBtn" style="color:var(--paper);border-color:#5b5446"></button>
+  </div>
+  <div id="newGameBox"><div style="margin-top:10px"><button class="btn red" id="newGameBtn">Nouvelle partie</button></div>
+  <p class="center" style="margin:6px 0 0;font-size:14px;color:#a99d80">Même code : retour à la salle d'attente, puis tout repart de zéro.</p></div>
+  <div class="row center" style="margin-top:6px"><button class="linkbtn" id="leaveBtn">Quitter la soirée</button></div>
+  <p class="center ver" style="color:#6f6656;font-size:12px;margin:4px 0 0"></p>
+</div>
+
+<style>
+#dlg{position:fixed;inset:0;background:rgba(10,9,7,.7);display:grid;place-items:center;padding:16px;z-index:15}
+#dlg .card{max-width:400px;width:100%;margin:0}
+</style>
+<div id="dlg" class="hide" role="dialog" aria-modal="true"><div class="card"><p id="dlgT" style="margin:0 0 16px;font-size:18px;font-weight:600"></p><div class="row"><button class="btn" id="dlgOk"></button><button class="btn line" id="dlgNo">Annuler</button></div></div></div>
+<div id="toast" class="hide"></div>
+
+<script type="module">
+// ───────────── À REMPLIR : colle ici la configuration de ton projet Firebase ─────────────
+const firebaseConfig = {
+  apiKey: "AIzaSyCKd-pK2oxYtnfUyl8FbIC3NyVIfRDBUPQ",
+  authDomain: "quiesthitler.firebaseapp.com",
+  projectId: "quiesthitler",
+  storageBucket: "quiesthitler.firebasestorage.app",
+  messagingSenderId: "606930478928",
+  appId: "1:606930478928:web:513f27c88dbc31be2cae55",
+  measurementId: "G-B4HDMZ6D02"
+};
+// ─────────────────────────────────────────────────────────────────────────────────────────
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import * as lite from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-lite.js";
+import { initializeFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, writeBatch, disableNetwork, enableNetwork } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+let tt; function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.remove('hide'); clearTimeout(tt); tt=setTimeout(()=>t.classList.add('hide'),3800); }
+function ask(msg, ok){ return new Promise(res=>{ $('#dlgT').textContent=msg; $('#dlgOk').textContent=ok; $('#dlg').classList.remove('hide'); const done=v=>{ $('#dlg').classList.add('hide'); $('#dlgOk').onclick=$('#dlgNo').onclick=null; res(v); }; $('#dlgOk').onclick=()=>done(true); $('#dlgNo').onclick=()=>done(false); }); }
+
+if (firebaseConfig.apiKey === "COLLE-ICI") {
+  $('#homeNote').textContent = "L'appli n'est pas encore branchée : il faut coller la configuration Firebase dans le fichier.";
+  $('#createBtn').disabled = $('#joinBtn').disabled = true;
+  throw new Error('config manquante');
+}
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+// Long polling forcé : plus fiable sur iPhone et sur certains réseaux qui bloquent la connexion en direct
+const db = initializeFirestore(app, { experimentalForceLongPolling: true });
+const VERSION = 5;
+// Lecture directe (sans connexion en direct) pour revérifier régulièrement l'état de la partie
+let ldb = null; try { ldb = lite.getFirestore(app); } catch(e) {}
+document.querySelectorAll('.ver').forEach(e => e.textContent = 'version ' + VERSION);
+
+const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => ALPHA[b % ALPHA.length]).join('');
+const ROLES = { lib:{name:'Libéral', team:'Camp libéral'}, fas:{name:'Fasciste', team:'Camp fasciste'}, hit:{name:'Hitler', team:'Camp fasciste'} };
+
+let uid = null, code = null, room = null, players = [], votersN = 0, voted = false, revealed = false, tally = null;
+let unsubs = [], roundUnsubs = [], subRound = null, armed = null, busy = false, roleShown = false, roleTimer = null, editingRole = false;
+
+$('#name').value = store.get('urne-name') || '';
+const urlCode = new URLSearchParams(location.search).get('c');
+$('#codeIn').value = (urlCode || '').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+
+onAuthStateChanged(auth, u => { uid = u ? u.uid : null; if (uid && !code) { const last = store.get('urne-room'); if (last) enter(last, true); } });
+signInAnonymously(auth).catch(() => toast("Connexion impossible. Vérifie ta connexion internet."));
+
+const myName = () => $('#name').value.trim().slice(0,20);
+function needName(){ const n = myName(); if (!n) { toast('Écris ton prénom.'); $('#name').focus(); return null; } store.set('urne-name', n); return n; }
+
+$('#createBtn').onclick = async () => {
+  const n = needName(); if (!n || !uid || busy) return; busy = true;
+  try {
+    let c; for (let i = 0; i < 5; i++) { c = newCode(); if (!(await getDoc(doc(db,'rooms',c))).exists()) break; }
+    await setDoc(doc(db,'rooms',c), { round:1, game:1, start:1, started:false, host:uid, created:Date.now() });
+    await setDoc(doc(db,'rooms',c,'players',uid), { name:n, deadIn:0 });
+    enter(c);
+  } catch(e) { toast('Impossible de créer la partie.'); }
+  busy = false;
+};
+$('#joinBtn').onclick = async () => {
+  const n = needName(); if (!n || !uid || busy) return;
+  const c = $('#codeIn').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if (c.length !== 6) return toast('Le code fait 6 caractères.');
+  busy = true;
+  try {
+    if (!(await getDoc(doc(db,'rooms',c))).exists()) { busy = false; return toast('Aucune partie avec ce code.'); }
+    const pref = doc(db,'rooms',c,'players',uid), p = await getDoc(pref);
+    if (p.exists()) await updateDoc(pref, { name:n }); else await setDoc(pref, { name:n, deadIn:0 });
+    enter(c);
+  } catch(e) { toast('Impossible de rejoindre la partie.'); }
+  busy = false;
+};
+$('#codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#joinBtn').click(); });
+
+async function enter(c, silent){
+  if (silent) { try { if (!(await getDoc(doc(db,'rooms',c,'players',uid))).exists()) { store.set('urne-room', null); return; } } catch(e){ return; } }
+  code = c; store.set('urne-room', c);
+  history.replaceState(null, '', '?c=' + c);
+  $('#home').classList.add('hide'); $('#game').classList.remove('hide');
+  $('#shareBtn').textContent = c;
+  unsubs.push(onSnapshot(doc(db,'rooms',c), s => {
+    if (!s.exists()) { toast('La partie a été supprimée.'); return leave(true); }
+    applyRoom(s.data());
+  }, () => toast('Connexion perdue avec la partie.')));
+  unsubs.push(onSnapshot(collection(db,'rooms',c,'players'), s => applyPlayers(s.docs.map(d => ({ id:d.id, ...d.data() })))));
+  setTimeout(poll, 300);
+}
+
+/* L'état ne fait qu'avancer : on ignore une info plus ancienne arrivée en retard */
+function applyRoom(d){
+  if (room) {
+    if (d.game < room.game || (d.game === room.game && d.round < room.round)) return;
+    if (d.game === room.game && room.started && !d.started) d = { ...d, started:true };
+  }
+  room = d;
+  const key = room.round + ':' + room.game;
+  if (subRound !== key) { subRound = key; watchRound(); }
+  render(); autoReveal();
+}
+function applyPlayers(list){
+  players = list;
+  if (!players.some(p => p.id === uid)) { toast('Tu as été retiré de la partie.'); return leave(true); }
+  render(); autoReveal();
+}
+function applyRevealed(v, r){
+  if (!room || String(room.round) !== r || !v || revealed) return;
+  revealed = true; loadTally(r); render();
+}
+function applyVoters(n, r, mine){
+  if (!room || String(room.round) !== r) return;
+  votersN = Math.max(votersN, n); if (mine) voted = true;
+  render(); autoReveal();
+}
+
+function watchRound(){
+  roundUnsubs.forEach(u => u()); roundUnsubs = [];
+  votersN = 0; voted = false; revealed = false; tally = null; armed = null;
+  const r = String(room.round), base = ['rooms', code, 'rounds', r];
+  roundUnsubs.push(onSnapshot(doc(db, ...base), s => applyRevealed(!!(s.exists() && s.data().revealed), r)));
+  roundUnsubs.push(onSnapshot(collection(db, ...base, 'voters'), s => applyVoters(s.size, r, s.docs.some(d => d.id === uid))));
+}
+let tallyLoading = false;
+async function loadTally(r, again){
+  if (tallyLoading) return; tallyLoading = true;
+  try {
+    const s = ldb ? await withTimeout(lite.getDocs(lite.collection(ldb,'rooms',code,'rounds',r,'ballots')), 6000)
+                  : await getDocs(collection(db,'rooms',code,'rounds',r,'ballots'));
+    tallyLoading = false;
+    if (String(room.round) !== r) return;
+    tally = { oui:0, non:0 }; s.forEach(d => { const v = d.data().v; if (v === 'oui' || v === 'non') tally[v]++; });
+    render();
+  } catch(e) { tallyLoading = false; if (!again) setTimeout(() => loadTally(r, true), 1000); }
+}
+
+const isDead = p => room && p.deadIn === room.game;
+const alive = () => players.filter(p => !isDead(p));
+const me = () => players.find(p => p.id === uid);
+
+function autoReveal(){
+  if (!room || !room.started || revealed || !votersN) return;
+  if (votersN >= alive().length) setDoc(doc(db,'rooms',code,'rounds',String(room.round)), { revealed:true }).catch(()=>{});
+}
+
+/* ── Filet de sécurité : en plus de la connexion en direct, on relit l'état de la
+   partie toutes les 2 secondes quand on attend quelque chose (lancement, résultat),
+   et toutes les 4 secondes le reste du temps. Au retour sur l'appli, on relance tout. ── */
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+let polling = false, kicking = false, tick = 0;
+async function poll(){
+  if (!code || !room || !ldb || polling || document.visibilityState !== 'visible') return;
+  polling = true; const c = code;
+  try {
+    const rs = await withTimeout(lite.getDoc(lite.doc(ldb,'rooms',c)), 6000);
+    if (c !== code) return;
+    if (!rs.exists()) { toast('La partie a été supprimée.'); leave(true); return; }
+    applyRoom(rs.data());
+    if (!room.started) {
+      const ps = await withTimeout(lite.getDocs(lite.collection(ldb,'rooms',c,'players')), 6000);
+      if (c === code) applyPlayers(ps.docs.map(d => ({ id:d.id, ...d.data() })));
+    } else if (!revealed) {
+      const r = String(room.round), vq = lite.collection(ldb,'rooms',c,'rounds',r,'voters');
+      const [rd, n] = await withTimeout(Promise.all([
+        lite.getDoc(lite.doc(ldb,'rooms',c,'rounds',r)),
+        lite.getCount ? lite.getCount(vq).then(x => x.data().count) : lite.getDocs(vq).then(x => x.size)
+      ]), 6000);
+      if (c === code) { applyVoters(n, r, false); applyRevealed(!!(rd.exists() && rd.data().revealed), r); }
+    } else if (!tally) loadTally(String(room.round));
+  } catch(e) {}
+  finally { polling = false; }
+}
+function urgent(){
+  if (!room) return false;
+  if (!room.started) return room.host !== uid;
+  const m = me();
+  return (!revealed && (voted || (m && isDead(m)))) || (revealed && !tally);
+}
+setInterval(() => { tick++; if (code && (urgent() || tick % 2 === 0)) poll(); }, 2000);
+async function kick(){
+  if (kicking) return; kicking = true;
+  try { await disableNetwork(db); await enableNetwork(db); } catch(e) {}
+  kicking = false; poll();
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && code) kick(); });
+addEventListener('pageshow', e => { if (e.persisted && code) kick(); });
+addEventListener('online', () => { if (code) kick(); });
+
+function render(){
+  if (!room) return;
+  $('#gameNo').textContent = 'Partie ' + room.game;
+  $('#playersTag').textContent = 'Joueurs · ' + players.length;
+  const lobby = !room.started;
+  ['#roleCard','#voteCard','#deadBtn','#newGameBox'].forEach(q => $(q).classList.toggle('hide', lobby));
+  $('#lobbyCard').classList.toggle('hide', !lobby);
+  if (lobby) renderLobby(); else { renderRole(); renderVote(); renderDead(); }
+  renderPlayers();
+}
+
+/* ── Salle d'attente : on attend tout le monde, puis le créateur lance la partie ── */
+function renderLobby(){
+  const host = players.find(p => p.id === room.host), iAmHost = room.host === uid, canStart = iAmHost || !host, n = players.length;
+  $('#lobbyCard').innerHTML = `<span class="tag">Salle d'attente</span>
+    <p class="center mute" style="margin:6px 0 0;font-weight:700">Joueurs présents</p>
+    <div class="lobby-n">${n}</div>
+    <p class="center mute" style="margin:6px 0 0;font-size:15px">Les autres rejoignent avec ce code :</p>
+    <div class="lobby-code">${esc(code)}</div>
+    ${n < 5 ? '<p class="center mute" style="margin:10px 0 0;font-size:14px">Il faut normalement entre 5 et 10 joueurs.</p>' : ''}
+    <div style="margin-top:14px">${canStart
+      ? `<button class="btn red" id="startBtn"${n < 2 ? ' disabled' : ''}>Commencer la partie · ${n} joueurs</button>`
+      : `<p class="center" style="margin:0;font-weight:700">En attente que ${esc(host.name)} lance la partie…</p>`}</div>`;
+  const b = $('#startBtn');
+  if (b) b.onclick = async () => {
+    if (!await ask(`Commencer avec ${n} joueurs ? Chacun notera ensuite son rôle, puis premier vote.`, 'Commencer')) return;
+    try { await updateDoc(doc(db,'rooms',code), { started:true }); } catch(e) { toast('Impossible de lancer la partie.'); }
+    poll();
+  };
+}
+
+/* ── Pense-bête du rôle : gardé seulement sur ce téléphone, caché par défaut ── */
+const roleKey = () => 'urne-role-' + code + '-' + room.game;
+function renderRole(force){
+  const el = $('#roleCard'), saved = store.get(roleKey());
+  if ((!saved || editingRole) && !force && el.dataset.k === roleKey() && el.querySelector('#roleNote')) return;
+  el.className = 'card role'; el.dataset.k = '';
+  if (!saved || editingRole) {
+    el.dataset.k = roleKey();
+    const cur = saved || { role:null, note:'' };
+    el.innerHTML = `<span class="tag blue">Pense-bête secret</span>
+      <p class="mute" style="margin:4px 0 10px;font-size:15px">Note ton rôle pour ne pas l'oublier. Il reste uniquement sur ton téléphone.</p>
+      <div class="picks">${Object.entries(ROLES).map(([k,r]) => `<button class="pk${cur.role===k?' on':''}" data-role="${k}">${r.name}</button>`).join('')}</div>
+      <label class="lbl" for="roleNote">Infos secrètes (facultatif)</label>
+      <textarea class="in" id="roleNote" rows="2" maxlength="120" placeholder="Ex. l'autre fasciste, qui est Hitler…">${esc(cur.note)}</textarea>
+      <div class="row" style="margin-top:12px"><button class="btn" id="roleSave"${cur.role?'':' disabled'}>Cacher mon rôle</button></div>`;
+    el.querySelectorAll('[data-role]').forEach(b => b.onclick = () => { cur.role = b.dataset.role; el.querySelectorAll('.pk').forEach(x => x.classList.toggle('on', x === b)); $('#roleSave').disabled = false; });
+    $('#roleSave').onclick = () => { const on = el.querySelector('.pk.on'); if (!on) return; store.set(roleKey(), { role:on.dataset.role, note:$('#roleNote').value.trim().slice(0,120) }); editingRole = false; roleShown = false; renderRole(true); };
+    return;
+  }
+  if (!roleShown) {
+    el.innerHTML = `<span class="tag dark">Mon rôle</span><button class="veil" id="reveal">Appuie pour voir ton rôle<br><span class="mute" style="font-size:14px;font-weight:600">Vérifie que personne ne regarde</span></button>`;
+    $('#reveal').onclick = () => { roleShown = true; renderRole(); clearTimeout(roleTimer); roleTimer = setTimeout(() => { roleShown = false; renderRole(); }, 5000); };
+    return;
+  }
+  const r = ROLES[saved.role] || ROLES.lib;
+  el.classList.add(saved.role);
+  el.innerHTML = `<span class="tag dark">Mon rôle</span><div class="face">${r.name}</div><p class="center mute" style="margin:4px 0 0;font-weight:700">${r.team}</p>
+    ${saved.note ? `<p class="center" style="margin:8px 0 0">${esc(saved.note)}</p>` : ''}
+    <div class="row" style="margin-top:12px"><button class="btn small line" id="roleHide" style="color:inherit">Cacher</button><button class="btn small line" id="roleEdit" style="color:inherit">Modifier</button></div>`;
+  $('#roleHide').onclick = () => { clearTimeout(roleTimer); roleShown = false; renderRole(); };
+  $('#roleEdit').onclick = () => { clearTimeout(roleTimer); editingRole = true; roleShown = false; renderRole(true); };
+}
+
+/* ── Vote du tour ── */
+const refreshBtn = `<div class="center" style="margin-top:10px"><button class="x" id="refreshBtn" style="min-height:40px;padding:0 14px">Le résultat n’arrive pas ? Actualiser</button></div>`;
+function bindRefresh(){ const b = $('#refreshBtn'); if (b) b.onclick = () => location.reload(); }
+function renderVote(){
+  const el = $('#voteCard'), n = alive().length, m = me();
+  const head = `<span class="tag">Tour ${room.round - (room.start || 1) + 1}</span>`;
+  const dots = `<div class="dots" role="img" aria-label="${votersN} votes sur ${n}">${Array.from({length:n}, (_,i) => `<span class="dot${i<votersN?' f':''}"></span>`).join('')}</div><p class="center mute" style="margin:0;font-weight:700">${votersN} / ${n} ont voté</p>`;
+  if (revealed) {
+    if (!tally) { el.innerHTML = head + '<p class="center mute" style="margin:18px 0">Dépouillement…</p>' + refreshBtn; bindRefresh(); return; }
+    const ok = tally.oui > tally.non;
+    el.innerHTML = `${head}<p class="center mute" style="margin:6px 0 4px;font-weight:700">Le gouvernement est</p><div class="verdict ${ok?'ok':'ko'}">${ok?'Élu':'Rejeté'}</div>
+      <div class="tally"><div style="background:var(--blue)"><b>${tally.oui}</b>Ja ! (oui)</div><div style="background:var(--red)"><b>${tally.non}</b>Nein ! (non)</div></div>
+      <button class="btn" id="nextBtn">Tour suivant</button>`;
+    $('#nextBtn').onclick = nextRound; return;
+  }
+  if (m && isDead(m)) { el.innerHTML = `${head}<p class="center" style="margin:14px 0 6px;font-size:18px;font-weight:700">Tu es mort. Tu ne votes plus.</p><p class="center mute" style="margin:0 0 6px">La partie continue sans toi.</p>${dots}${refreshBtn}`; bindRefresh(); return; }
+  if (voted) { el.innerHTML = `${head}<div class="center" style="padding:14px 0 6px"><span class="stamp">A voté</span></div><p class="center mute" style="margin:12px 0 0">Ton bulletin est dans l'urne, sans ton nom.</p>${dots}<p class="center mute" style="margin:8px 0 0;font-size:14px">Le résultat s'affiche dès que tous les vivants ont voté.</p>${refreshBtn}`; bindRefresh(); return; }
+  el.innerHTML = `${head}<p style="margin:6px 0 0;font-weight:700;font-size:17px">Élire ce gouvernement ?</p><p class="mute" style="margin:2px 0 0;font-size:14px">${armed ? 'Appuie encore pour confirmer.' : 'Touche ton choix, puis confirme.'}</p>
+    <div class="vote">
+      <button class="vb ja${armed==='oui'?' armed':''}" data-v="oui"${busy?' disabled':''}><b>Ja !</b><span>${armed==='oui'?'Confirmer OUI':'Oui'}</span></button>
+      <button class="vb nein${armed==='non'?' armed':''}" data-v="non"${busy?' disabled':''}><b>Nein !</b><span>${armed==='non'?'Confirmer NON':'Non'}</span></button>
+    </div>${dots}`;
+  el.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const v = b.dataset.v; if (armed === v) castVote(v); else { armed = v; renderVote(); } });
+}
+async function castVote(v){
+  if (busy || voted || revealed) return; busy = true; armed = null; renderVote();
+  try {
+    const r = String(room.round), batch = writeBatch(db);
+    batch.set(doc(db,'rooms',code,'rounds',r,'voters',uid), { ok:true });
+    batch.set(doc(collection(db,'rooms',code,'rounds',r,'ballots')), { v });
+    await batch.commit(); voted = true;
+  } catch(e) { toast('Le vote n’est pas passé. Réessaie.'); }
+  busy = false; render();
+}
+async function nextRound(){
+  try { await updateDoc(doc(db,'rooms',code), { round: room.round + 1 }); } catch(e) { toast('Impossible de passer au tour suivant.'); }
+}
+
+/* ── Joueurs ── */
+function renderPlayers(){
+  const host = room.host === uid;
+  $('#players').innerHTML = players.slice().sort((a,b) => (isDead(a)-isDead(b)) || a.name.localeCompare(b.name)).map(p => {
+    const d = isDead(p);
+    const st = d ? '<span class="st d">Mort</span>' : '<span class="st w">En jeu</span>';
+    return `<li><span class="${d?'dead-name':''}">${esc(p.name)}${p.id===uid?' <span class="mute">(toi)</span>':''}</span><span style="display:flex;gap:8px;align-items:center">${st}${host && p.id!==uid ? `<button class="x" data-kick="${esc(p.id)}" aria-label="Retirer ${esc(p.name)}">Retirer</button>` : ''}</span></li>`;
+  }).join('') || '<li class="mute">Personne pour l’instant</li>';
+  $('#players').querySelectorAll('[data-kick]').forEach(b => b.onclick = async () => {
+    const p = players.find(x => x.id === b.dataset.kick); if (!p) return;
+    if (!await ask(`Retirer ${p.name} de la partie ? (s'il est parti ou ne répond plus)`, 'Retirer')) return;
+    try { await deleteDoc(doc(db,'rooms',code,'players',p.id)); } catch(e) { toast('Impossible de retirer ce joueur.'); }
+  });
+}
+
+function renderDead(){
+  const m = me(), d = m && isDead(m);
+  $('#deadBtn').textContent = d ? 'Je me suis trompé, je suis vivant' : 'Je suis mort';
+}
+$('#deadBtn').onclick = async () => {
+  const m = me(); if (!m) return; const d = isDead(m);
+  if (!d && !await ask('Tu es mort ? Tu ne pourras plus voter de la partie.', 'Je suis mort')) return;
+  try { await updateDoc(doc(db,'rooms',code,'players',uid), { name:m.name, deadIn: d ? 0 : room.game }); } catch(e) { toast('Impossible de changer ton statut.'); }
+  autoReveal();
+};
+$('#newGameBtn').onclick = async () => {
+  if (!await ask('Lancer une nouvelle partie pour tout le monde ? Retour à la salle d’attente : tout le monde revit et les tours repartent à 1.', 'Nouvelle partie')) return;
+  try { await updateDoc(doc(db,'rooms',code), { round: room.round + 1, game: room.game + 1, start: room.round + 1, started:false }); } catch(e) { toast('Impossible de relancer la partie.'); }
+};
+$('#leaveBtn').onclick = async () => { if (await ask('Quitter la partie ?', 'Quitter')) leave(); };
+async function leave(removed){
+  if (!removed && code && uid) { try { await deleteDoc(doc(db,'rooms',code,'players',uid)); } catch(e){} }
+  unsubs.forEach(u => u()); roundUnsubs.forEach(u => u()); unsubs = []; roundUnsubs = [];
+  code = null; room = null; players = []; subRound = null; store.set('urne-room', null);
+  history.replaceState(null, '', location.pathname);
+  $('#game').classList.add('hide'); $('#home').classList.remove('hide');
+}
+$('#shareBtn').onclick = async () => {
+  const url = location.origin + location.pathname + '?c=' + code;
+  try { if (navigator.share) { await navigator.share({ title:'Urne secrète', text:'Rejoins la partie avec le code ' + code, url }); return; } } catch(e) { return; }
+  try { await navigator.clipboard.writeText(url); toast('Lien copié !'); } catch(e) { toast('Code de la partie : ' + code); }
+};
+</script>
+</body></html>
