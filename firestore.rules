@@ -1,0 +1,177 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+
+    // ═══════════ MODE URNE SECRÈTE (même fonctionnement qu'avant) ═══════════
+    match /rooms/{code} {
+      function roomPath() { return /databases/$(database)/documents/rooms/$(code); }
+      function playerPath(uid) { return /databases/$(database)/documents/rooms/$(code)/players/$(uid); }
+      function isPlayer() { return exists(playerPath(request.auth.uid)); }
+      function validName() {
+        return request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 20;
+      }
+
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['round', 'game', 'start', 'started', 'host', 'created'])
+        && request.resource.data.started == false
+        && request.resource.data.round == 1
+        && request.resource.data.game == 1
+        && request.resource.data.host == request.auth.uid;
+      // Lancer la partie, passer au tour suivant, ou relancer une nouvelle partie
+      allow update: if signedIn() && isPlayer() && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['started'])
+          && resource.data.started == false
+          && request.resource.data.started == true)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['round'])
+          && resource.data.started == true
+          && request.resource.data.round == resource.data.round + 1)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['round', 'game', 'start', 'started'])
+          && request.resource.data.round == resource.data.round + 1
+          && request.resource.data.game == resource.data.game + 1
+          && request.resource.data.start == request.resource.data.round
+          && request.resource.data.started == false)
+      );
+
+      match /players/{uid} {
+        allow read: if signedIn();
+        allow create: if signedIn() && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['name', 'deadIn'])
+          && validName()
+          && request.resource.data.deadIn == 0;
+        allow update: if signedIn() && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['name', 'deadIn'])
+          && validName()
+          && request.resource.data.deadIn is int;
+        allow delete: if signedIn()
+          && (uid == request.auth.uid || get(roomPath()).data.host == request.auth.uid);
+      }
+
+      match /rounds/{n} {
+        function roundPath() { return /databases/$(database)/documents/rooms/$(code)/rounds/$(n); }
+        function isOpen() { return !exists(roundPath()) || get(roundPath()).data.revealed != true; }
+        function voterPath() { return /databases/$(database)/documents/rooms/$(code)/rounds/$(n)/voters/$(request.auth.uid); }
+
+        allow read: if signedIn();
+        allow create, update: if signedIn() && isPlayer()
+          && request.resource.data.keys().hasOnly(['revealed'])
+          && request.resource.data.revealed == true;
+
+        match /voters/{uid} {
+          allow read: if signedIn();
+          allow create: if signedIn() && uid == request.auth.uid
+            && request.resource.data.keys().hasOnly(['ok'])
+            && isPlayer()
+            && get(playerPath(uid)).data.deadIn != get(roomPath()).data.game
+            && int(n) == get(roomPath()).data.round
+            && get(roomPath()).data.started == true
+            && isOpen();
+        }
+
+        match /ballots/{ballotId} {
+          allow read: if signedIn() && get(roundPath()).data.revealed == true;
+          allow create: if signedIn()
+            && request.resource.data.keys().hasOnly(['v'])
+            && request.resource.data.v in ['oui', 'non']
+            && !exists(voterPath())
+            && existsAfter(voterPath());
+        }
+      }
+    }
+
+    // ═══════════ MODE JEU COMPLET ═══════════
+    match /games/{code} {
+      function gamePath() { return /databases/$(database)/documents/games/$(code); }
+      function gd() { return get(gamePath()).data; }
+      function isPlayer() { return exists(/databases/$(database)/documents/games/$(code)/players/$(request.auth.uid)); }
+      function isPres() { return gd().president == request.auth.uid; }
+      function isOver() { return gd().phase == 'over'; }
+      function hostDealing() { return gd().host == request.auth.uid && gd().started == false; }
+      function okName() {
+        return request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 20;
+      }
+
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.host == request.auth.uid
+        && request.resource.data.started == false
+        && request.resource.data.phase == 'lobby';
+      allow update: if signedIn() && isPlayer()
+        && request.resource.data.host == resource.data.host;
+
+      match /players/{uid} {
+        allow read: if signedIn();
+        allow create: if signedIn() && uid == request.auth.uid && gd().started == false
+          && request.resource.data.keys().hasOnly(['name']) && okName();
+        allow update: if signedIn() && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['name']) && okName();
+        allow delete: if signedIn() && (uid == request.auth.uid || gd().host == request.auth.uid);
+      }
+
+      // Rôle secret : visible seulement par son propriétaire (et par tous à la fin de la partie)
+      match /roles/{uid} {
+        allow read: if signedIn() && (uid == request.auth.uid || isOver());
+        allow write: if signedIn() && hostDealing();
+      }
+      // Parti (libéral / fasciste) : visible par le président seulement pendant son enquête sur ce joueur
+      match /party/{uid} {
+        allow read: if signedIn() && (uid == request.auth.uid || isOver()
+          || (isPres() && gd().phase == 'power' && gd().power == 'inv' && gd().target == uid));
+        allow write: if signedIn() && hostDealing();
+      }
+      // « Est-ce Hitler ? » : visible par le président seulement pour l'exécution, ou pour vérifier le chancelier élu
+      match /hit/{uid} {
+        allow read: if signedIn() && (uid == request.auth.uid || isOver()
+          || (isPres() && gd().phase == 'power' && gd().power == 'exec' && gd().target == uid)
+          || (isPres() && gd().phase == 'hcheck' && gd().chancellor == uid));
+        allow write: if signedIn() && hostDealing();
+      }
+      // Pioche : seul le président en cours y a accès
+      match /vault/{d} {
+        allow read, write: if signedIn() && isPres();
+      }
+      // Lois en main : chacun ne voit que les siennes
+      match /hand/{uid} {
+        allow read: if signedIn() && uid == request.auth.uid;
+        allow create, update: if signedIn() && isPres();
+        allow delete: if signedIn() && (uid == request.auth.uid || isPres());
+      }
+
+      match /rounds/{n} {
+        function roundPath() { return /databases/$(database)/documents/games/$(code)/rounds/$(n); }
+        function isOpen() { return !exists(roundPath()) || get(roundPath()).data.revealed != true; }
+        function voterPath() { return /databases/$(database)/documents/games/$(code)/rounds/$(n)/voters/$(request.auth.uid); }
+
+        allow read: if signedIn();
+        allow create, update: if signedIn() && isPlayer()
+          && request.resource.data.keys().hasOnly(['revealed'])
+          && request.resource.data.revealed == true;
+
+        match /voters/{uid} {
+          allow read: if signedIn();
+          allow create: if signedIn() && uid == request.auth.uid
+            && request.resource.data.keys().hasOnly(['ok'])
+            && isPlayer()
+            && gd().phase == 'vote'
+            && gd().alive[uid] == true
+            && n == string(gd().gameNo) + '-' + string(gd().round)
+            && isOpen();
+        }
+
+        match /ballots/{ballotId} {
+          allow read: if signedIn() && get(roundPath()).data.revealed == true;
+          allow create: if signedIn()
+            && request.resource.data.keys().hasOnly(['v'])
+            && request.resource.data.v in ['oui', 'non']
+            && !exists(voterPath())
+            && existsAfter(voterPath());
+        }
+      }
+    }
+  }
+}
