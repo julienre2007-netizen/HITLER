@@ -258,8 +258,7 @@ button{cursor:pointer}
 </style>
 <div id="dlg" class="hide" role="dialog" aria-modal="true"><div class="card"><p id="dlgT" style="margin:0 0 16px;font-size:18px;font-weight:600"></p><div class="row"><button class="btn" id="dlgOk"></button><button class="btn line" id="dlgNo">Annuler</button></div></div></div>
 <style>
-#oz{position:fixed;left:0;top:0;width:72px;height:72px;z-index:40;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#op{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));max-height:86vh;overflow:hidden;z-index:39;pointer-events:none;background:#14100c;color:#d9ccb2;border:1px solid #4a3d2e;padding:10px 12px;font-size:13px;line-height:1.35}
+#op{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));max-height:calc(100vh - 100px);overflow:hidden;z-index:39;pointer-events:none;background:#14100c;color:#d9ccb2;border:1px solid #4a3d2e;padding:10px 12px;font-size:13px;line-height:1.35}
 #op h3{margin:8px 0 4px;font:600 11px var(--disp);letter-spacing:.16em;text-transform:uppercase;color:#8a7a62}
 #op h3:first-child{margin-top:0}
 #op ul{list-style:none;margin:0;padding:0}
@@ -268,8 +267,37 @@ button{cursor:pointer}
 #op .dead{opacity:.45;text-decoration:line-through}
 #op .cL{color:#8fb3d9;font-weight:700}#op .cF{color:#e0907e;font-weight:700}
 #op .tr{padding:3px 0;border-top:1px solid #2b241c}
+#op .se{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin-top:2px}
+#op .se .k{font-size:11px;color:#8a7a62;letter-spacing:.04em;line-height:1.2}
+#op .se .k b{display:block;color:#d9ccb2;font-weight:400;font-size:13px;letter-spacing:0}
+#op .cs{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+#op .ar{color:#6e5c44;font-size:14px;padding:0 2px}
+.mc{position:relative;width:40px;height:54px;border-radius:3px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;font:700 13px var(--disp);letter-spacing:.04em;line-height:1}
+.mc small{font:400 7px var(--type);letter-spacing:0;margin-top:4px}
+.mc.L{background:#dbe7ef;color:#1d3a4f;box-shadow:inset 0 0 0 2px #2f6a8f}
+.mc.F{background:#f3dcd4;color:#5a1d17;box-shadow:inset 0 0 0 2px #9e2a1e}
+.mc.out{opacity:.35;background-image:linear-gradient(to top right,transparent calc(50% - 1.5px),#14100c calc(50% - 1.5px),#14100c calc(50% + 1.5px),transparent calc(50% + 1.5px))}
+.mc.played{outline:2px solid var(--gold);outline-offset:2px}
+.mc.q{background:transparent;border:1.5px dashed #4a3d2e;box-shadow:none;color:#4a3d2e}
+.mc.s{width:20px;height:28px;font-size:10px}.mc.s small{display:none}
+#op .old{display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px solid #2b241c;font-size:12px;color:#a8987c}
+#op .old .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc.m{width:24px;height:34px;font-size:12px}.mc.m small{display:none}
+.mc.xs{width:15px;height:21px;font-size:9px;border-radius:2px}.mc.xs small{display:none}
+#op.zm,#op.zs{padding:8px 10px;font-size:12px}
+#op.zm h3,#op.zs h3{margin:6px 0 3px;font-size:10px}
+#op .rg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 14px}
+#op .rg li{font-size:12px}
+#op .rg li span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#op .chips{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px}
+#op .chips b{font-weight:700;margin-left:3px}
+#op .ln{display:flex;align-items:center;gap:4px;padding:3px 0;flex-wrap:nowrap;min-width:0}
+#op .ln .w{font-size:11px;color:#a8987c;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:2px}
+#op .ln .ar{padding:0 1px;font-size:12px}
+#op .ln + .ln{border-top:1px solid #2b241c}
+#op.zs .ln .w{max-width:52px;font-size:10px}
 </style>
-<div id="oz" class="hide"></div><div id="op" class="hide" aria-hidden="true"></div>
+<div id="op" class="hide" aria-hidden="true"></div>
 <div id="toast" class="hide"></div>
 
 <script type="module">
@@ -1009,42 +1037,73 @@ async function obsInit(c){
   O.unsubs.push(onSnapshot(collection(db,'games',c,'roles'), s => { const r = {}; s.forEach(d => r[d.id] = d.data()); O.roles = r; obsRender(); }, () => {}));
   O.unsubs.push(onSnapshot(gd('vault','deck'), s => { O.deck = s.exists() ? s.data() : null; obsRender(); }, () => {}));
   O.unsubs.push(onSnapshot(collection(db,'games',c,'trace'), s => { O.tr = s.docs.map(d => d.data()); obsRender(); }, () => {}));
-  $('#oz').classList.remove('hide');
 }
 function obsStop(){
   O.unsubs.forEach(u => u()); O.unsubs = [];
   Object.assign(O, { on:false, roles:{}, deck:null, tr:[], shown:false });
-  $('#oz').classList.add('hide'); $('#op').classList.add('hide');
+  $('#op').classList.add('hide');
 }
-const cardsH = a => (a || []).map(x => `<span class="c${x === 'L' ? 'L' : 'F'}">${x === 'L' ? 'L' : 'F'}</span>`).join(' ');
+const card = (x, cls = '') => x ? `<span class="mc ${x === 'L' ? 'L' : 'F'} ${cls}">${x === 'L' ? 'L' : 'F'}<small>${x === 'L' ? 'libérale' : 'fasciste'}</small></span>` : `<span class="mc q ${cls}">?</span>`;
+// Cartes tirées, la jetée barrée : on barre la première carte identique à celle défaussée
+const hand = (a, out, small) => { let done = !out; return (a || []).map(x => { const k = !done && x === out; if (k) done = true; return card(x, (k ? 'out ' : '') + (small ? 's' : '')); }).join(''); };
+// Taille du panneau : 'l' grand, 'm' moyen (un tiers plus petit), 's' petit (deux tiers plus petit)
+const OBS_SIZE = 's';
 function obsRender(){
   if (!O.on || !O.shown) return;
-  const G = F.g, el = $('#op');
+  const G = F.g, el = $('#op'), sz = OBS_SIZE;
+  el.className = 'z' + sz;
   if (!G || !G.started) { el.innerHTML = '<h3>En attente de la distribution</h3>'; return; }
-  const RC = { lib:'rl', fas:'rf', hit:'rh' };
-  const roles = G.order.map(id => { const r = O.roles[id], ok = r && r.gameNo === G.gameNo;
-    return `<li class="${G.alive[id] ? '' : 'dead'}"><span>${nm(id)}${id === uid ? ' (toi)' : ''}</span><span class="${ok ? RC[r.role] : ''}">${ok ? RNAME[r.role] : '?'}</span></li>`; }).join('');
-  const dk = O.deck && O.deck.gameNo === G.gameNo && O.deck.cards && O.deck.cards.length >= 3
-    ? `${cardsH(O.deck.cards.slice(0, 3))} <span style="color:#8a7a62">(${O.deck.cards.length} cartes)</span>`
-    : '<span style="color:#8a7a62">remélangée au prochain tirage</span>';
-  const tr = O.tr.filter(t => t.g === G.gameNo).sort((a, b) => b.r - a.r).slice(0, 5).map(t => {
-    let h = `${nm(t.p)} tire ${cardsH(t.d)}`;
-    if (t.pd) h += `, jette ${cardsH([t.pd])}`;
-    if (t.h) h += ` → ${nm(t.c)} reçoit ${cardsH(t.h)}`;
-    if (t.e) h += `, jette ${cardsH([t.cd])}, adopte ${cardsH([t.e])}`;
-    if (t.v) h += ' · veto';
-    return `<div class="tr">${h}</div>`; }).join('') || '<div class="tr" style="color:#8a7a62">Rien pour l’instant</div>';
-  el.innerHTML = `<h3>Rôles</h3><ul>${roles}</ul><h3>Pioche · 3 du dessus</h3><div>${dk}</div><h3>Séances</h3>${tr}`;
+  const RC = { lib:'rl', fas:'rf', hit:'rh' }, RS = { lib:'L', fas:'F', hit:'H' };
+  const rOf = id => { const r = O.roles[id]; return r && r.gameNo === G.gameNo ? r.role : null; };
+  const deckOk = O.deck && O.deck.gameNo === G.gameNo && O.deck.cards && O.deck.cards.length >= 3;
+  const all = O.tr.filter(t => t.g === G.gameNo && t.d).sort((a, b) => b.r - a.r);
+  if (sz === 'l') {
+    const roles = G.order.map(id => { const r = rOf(id);
+      return `<li class="${G.alive[id] ? '' : 'dead'}"><span>${nm(id)}${id === uid ? ' (toi)' : ''}</span><span class="${r ? RC[r] : ''}">${r ? RNAME[r] : '?'}</span></li>`; }).join('');
+    const dk = deckOk
+      ? `<div class="cs">${O.deck.cards.slice(0, 3).map(x => card(x, 's')).join('')}<span style="color:#8a7a62;font-size:12px;margin-left:4px">${O.deck.cards.length} cartes</span></div>`
+      : '<span style="color:#8a7a62">remélangée au prochain tirage</span>';
+    let tr = '<div style="color:#8a7a62">Rien pour l’instant</div>';
+    if (all.length) {
+      const t = all[0];
+      tr = `<div class="se">
+        <div class="k">Président<b>${nm(t.p)}</b></div><div class="cs">${hand(t.d, t.pd)}</div>
+        <div class="k">Chancelier<b>${nm(t.c)}</b></div><div class="cs">${t.h ? hand(t.h, t.cd) : card(null) + card(null)}</div>
+        <div class="k">Carte jouée</div><div class="cs">${t.v ? '<span style="color:#e0907e">Veto : aucune</span>' : card(t.e, t.e ? 'played' : '')}</div>
+      </div>`;
+      tr += all.slice(1, 4).map(o => `<div class="old"><span class="nm">${nm(o.p)} → ${nm(o.c)}</span><span class="cs">${hand(o.d, o.pd, true)}<span class="ar">›</span>${o.h ? hand(o.h, o.cd, true) : ''}<span class="ar">›</span>${o.v ? 'veto' : card(o.e, 's played')}</span></div>`).join('');
+    }
+    el.innerHTML = `<h3>Rôles</h3><ul>${roles}</ul><h3>Dernière séance</h3>${tr}<h3>Pioche · 3 prochaines</h3>${dk}`;
+    return;
+  }
+  // Versions compactes : une ligne par séance, « président [3 cartes] › chancelier [2 cartes] › carte jouée »
+  const cz = sz === 'm' ? 'm' : 'xs';
+  const hd = (a, out) => { let done = !out; return (a || []).map(x => { const k = !done && x === out; if (k) done = true; return card(x, (k ? 'out ' : '') + cz); }).join(''); };
+  const line = t => `<div class="ln"><span class="w">${nm(t.p)}</span>${hd(t.d, t.pd)}<span class="ar">›</span><span class="w">${nm(t.c)}</span>${t.h ? hd(t.h, t.cd) : card(null, cz) + card(null, cz)}<span class="ar">›</span>${t.v ? '<span class="rf">veto</span>' : card(t.e, cz + (t.e ? ' played' : ''))}</div>`;
+  const roles = sz === 'm'
+    ? `<ul class="rg">${G.order.map(id => { const r = rOf(id);
+        return `<li class="${G.alive[id] ? '' : 'dead'}"><span>${nm(id)}</span><span class="${r ? RC[r] : ''}">${r ? RNAME[r] : '?'}</span></li>`; }).join('')}</ul>`
+    : `<div class="chips">${G.order.map(id => { const r = rOf(id);
+        return `<span class="${G.alive[id] ? '' : 'dead'}">${nm(id)}<b class="${r ? RC[r] : ''}">${r ? RS[r] : '?'}</b></span>`; }).join('')}</div>`;
+  const seances = all.length ? all.slice(0, sz === 'm' ? 3 : 1).map(line).join('') : '<div style="color:#8a7a62">Aucune séance</div>';
+  const dk = deckOk ? `<span class="cs">${O.deck.cards.slice(0, 3).map(x => card(x, cz)).join('')}</span>` : '<span style="color:#8a7a62">remélangée</span>';
+  el.innerHTML = sz === 'm'
+    ? `<h3>Rôles</h3>${roles}<h3>Séances</h3>${seances}<div class="ln" style="border-top:1px solid #2b241c"><span class="w" style="max-width:none">Pioche</span>${dk}</div>`
+    : `${roles}${seances}<div class="ln" style="border-top:1px solid #2b241c"><span class="w" style="max-width:none">Pioche</span>${dk}</div>`;
 }
+// Appui long dans le coin en bas à droite : un appui court reste un appui normal
 (() => {
-  const z = $('#oz');
+  const Z = 72; let sx = 0, sy = 0, pid = null, eat = false;
+  const inCorner = e => e.clientX > innerWidth - Z && e.clientY > innerHeight - Z;
   const show = () => { O.shown = true; obsRender(); $('#op').classList.remove('hide'); };
-  const hide = () => { clearTimeout(O.t); O.shown = false; $('#op').classList.add('hide'); };
-  z.addEventListener('pointerdown', e => { e.preventDefault(); try { z.setPointerCapture(e.pointerId); } catch(x) {} clearTimeout(O.t); O.t = setTimeout(show, 250); });
-  ['pointerup','pointercancel','lostpointercapture'].forEach(ev => z.addEventListener(ev, hide));
-  z.addEventListener('contextmenu', e => e.preventDefault());
-  z.addEventListener('touchstart', e => e.preventDefault(), { passive:false });
-  document.addEventListener('visibilitychange', hide);
+  const stop = () => { clearTimeout(O.t); pid = null; if (O.shown) { eat = true; setTimeout(() => eat = false, 600); } O.shown = false; $('#op').classList.add('hide'); };
+  document.addEventListener('pointerdown', e => { if (!O.on || !inCorner(e)) return; pid = e.pointerId; sx = e.clientX; sy = e.clientY; clearTimeout(O.t); O.t = setTimeout(show, 350); }, true);
+  document.addEventListener('pointermove', e => { if (e.pointerId !== pid || O.shown) return; if (Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 18) { clearTimeout(O.t); pid = null; } }, true);
+  ['pointerup','pointercancel'].forEach(ev => document.addEventListener(ev, e => { if (e.pointerId === pid) stop(); }, true));
+  // Le relâchement après un appui long ne déclenche pas le bouton qui est dessous
+  document.addEventListener('click', e => { if (eat) { eat = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener('contextmenu', e => { if (pid !== null || O.shown) e.preventDefault(); }, true);
+  document.addEventListener('visibilitychange', () => { if (O.shown) stop(); });
 })();
 
 // Ce téléphone fait avancer la partie quand c'est à lui de le faire
