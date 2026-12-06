@@ -20,6 +20,7 @@ service cloud.firestore {
         && request.resource.data.started == false
         && request.resource.data.round == 1
         && request.resource.data.game == 1
+        && request.resource.data.start == 1
         && request.resource.data.host == request.auth.uid;
       // Lancer la partie, passer au tour suivant, ou relancer une nouvelle partie
       allow update: if signedIn() && isPlayer() && (
