@@ -3,6 +3,33 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
 
+    // ═══════════ SITE NOËL EN FAMILLE (/noel) ═══════════
+    function smallText(f, n) { return !(f in request.resource.data) || (request.resource.data[f] is string && request.resource.data[f].size() <= n); }
+    match /noel_membres/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['nom', 'couleur', 'cree'])
+        && request.resource.data.nom is string && request.resource.data.nom.size() > 0 && request.resource.data.nom.size() <= 30;
+      allow delete: if false;
+    }
+    match /noel_souhaits/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['titre', 'prix', 'lien', 'note', 'de', 'cree'])
+        && request.resource.data.titre is string && request.resource.data.titre.size() > 0
+        && smallText('titre', 80) && smallText('lien', 500) && smallText('note', 300);
+      allow delete: if signedIn();
+    }
+    match /noel_cadeaux/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['titre', 'prix', 'note', 'avec', 'pour', 'souhait', 'par', 'cree'])
+        && request.resource.data.titre is string && request.resource.data.titre.size() > 0
+        && smallText('titre', 80) && smallText('note', 300)
+        && request.resource.data.avec is list && request.resource.data.avec.size() > 0 && request.resource.data.avec.size() <= 20;
+      allow delete: if signedIn();
+    }
+
     // ═══════════ MODE URNE SECRÈTE (même fonctionnement qu'avant) ═══════════
     match /rooms/{code} {
       function roomPath() { return /databases/$(database)/documents/rooms/$(code); }

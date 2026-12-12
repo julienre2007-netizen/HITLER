@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Noël en famille</title>
+<meta name="claude:search" content="Listes de cadeaux de Noël partagées pour une famille. Chacun écrit sa liste d'envies, les autres réservent un cadeau, seuls ou à plusieurs (cadeau groupé), et la personne qui reçoit ne voit jamais ce qu'on lui a pris. Design clair et épuré dans l'esprit des applis Apple, avec onglets en bas et fiches qui glissent depuis le bas de l'écran.">
+<meta name="theme-color" content="#f5f5f7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Noël">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1d1d1f,#f5f5f7);
+--sub:light-dark(#6e6e73,#98989d);--line:light-dark(#e5e5ea,#2c2c2e);--fill:light-dark(#e8e8ed,#2c2c2e);
+--blue:light-dark(#0071e3,#2997ff);--green:light-dark(#248a3d,#30d158);--greenbg:light-dark(#e3f5e8,#0f2e18);
+--red:light-dark(#d70015,#ff453a);--bar:light-dark(rgba(250,250,252,.78),rgba(22,22,23,.78))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;letter-spacing:-.011em}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px}
+a{color:var(--blue);text-decoration:none}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 120px}
+header.top{position:sticky;top:0;z-index:20;background:var(--bar);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+header.top .in{max-width:720px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:12px;min-height:52px}
+header.top b{font-weight:600;font-size:17px;flex:1}
+.av{--a:#0071e3;--b:#5ac8fa;width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:600;font-size:16px;background:linear-gradient(145deg,var(--b),var(--a))}
+.av.sm{width:30px;height:30px;font-size:13px}.av.lg{width:72px;height:72px;font-size:28px}.av.xs{width:24px;height:24px;font-size:11px;border:2px solid var(--card)}
+.hero{padding:34px 0 22px}
+.hero h1{font-size:clamp(40px,9vw,56px);line-height:1.05;letter-spacing:-.035em;font-weight:700;margin:0}
+.hero p{color:var(--sub);font-size:19px;margin:8px 0 0}
+.count{display:flex;align-items:baseline;gap:10px;margin-top:22px}
+.count strong{font-size:clamp(64px,16vw,96px);font-weight:700;letter-spacing:-.05em;line-height:1;background:linear-gradient(120deg,#d70015 10%,#ff6a3d 55%,#e8a400);-webkit-background-clip:text;background-clip:text;color:transparent}
+.count span{color:var(--sub);font-size:19px;font-weight:500}
+h2{font-size:24px;letter-spacing:-.025em;margin:34px 0 12px;font-weight:700}
+.group{background:var(--card);border-radius:18px;overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;padding:14px 16px;width:100%;text-align:start;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:70px;right:0;border-top:1px solid var(--line)}
+.row.plain+.row.plain::before{left:16px}
+.row .tx{flex:1}
+.row .t{font-weight:600}
+.row .s{color:var(--sub);font-size:15px}
+.chev{color:var(--sub);font-size:22px;line-height:1}
+.prog{height:4px;border-radius:2px;background:var(--fill);margin-top:8px;overflow:hidden;max-width:220px}
+.prog i{display:block;height:100%;background:var(--green);border-radius:2px}
+.item{background:var(--card);border-radius:18px;padding:16px 18px;margin-bottom:10px}
+.item .t{font-weight:600;font-size:18px;letter-spacing:-.02em}
+.item .m{color:var(--sub);font-size:15px;margin-top:2px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.item .n{font-size:15px;margin-top:6px;color:var(--sub)}
+.item .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.taken{display:flex;align-items:center;gap:8px;background:var(--greenbg);color:var(--green);font-weight:600;font-size:15px;border-radius:12px;padding:8px 12px;margin-top:12px}
+.stack{display:flex}.stack .av{margin-left:-6px}.stack .av:first-child{margin-left:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 20px;border-radius:980px;background:var(--blue);color:#fff;font-weight:500;font-size:16px}
+.btn.sec{background:var(--fill);color:var(--ink)}
+.btn.ghost{background:none;color:var(--blue);padding:0 8px}
+.btn.wide{width:100%;min-height:52px;font-size:17px}
+.btn.danger{background:none;color:var(--red)}
+.btn:active{transform:scale(.98)}
+.note{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--sub);background:var(--card);border-radius:14px;padding:12px 14px;margin:6px 0 12px}
+.note svg{flex:none;margin-top:2px}
+.empty{text-align:center;color:var(--sub);padding:34px 20px;background:var(--card);border-radius:18px}
+.empty b{display:block;color:var(--ink);font-size:19px;margin-bottom:4px}
+.back{display:inline-flex;align-items:center;gap:2px;color:var(--blue);font-size:17px;min-height:44px;margin-top:6px}
+.who{display:flex;align-items:center;gap:16px;padding:20px 0 4px}
+.who h1{font-size:clamp(32px,8vw,44px);letter-spacing:-.035em;margin:0;line-height:1.05}
+.who p{margin:4px 0 0;color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.pick{background:var(--card);border-radius:18px;padding:20px 10px;display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:600;transition:transform .15s}
+.pick:hover{transform:translateY(-2px)}
+.pick.add{color:var(--blue);border:1.5px dashed var(--line);background:none}
+.pick.add .av{background:var(--fill);color:var(--blue);font-size:28px;font-weight:400}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.sum div{background:var(--card);border-radius:18px;padding:16px 18px}
+.sum b{display:block;font-size:34px;letter-spacing:-.04em;line-height:1.1}
+.sum span{color:var(--sub);font-size:15px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bar);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;font-size:11px;font-weight:500;color:var(--sub);min-height:54px}
+nav.tabs button[aria-current=true]{color:var(--blue)}
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:8px 20px calc(24px + env(safe-area-inset-bottom));animation:up .3s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:700px){.scrim{align-items:center}.sheet{border-radius:22px}}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sheet h3{font-size:22px;letter-spacing:-.025em;margin:6px 0 4px}
+.sheet .sub{color:var(--sub);font-size:15px;margin:0 0 16px}
+.field{background:var(--card);border-radius:14px;overflow:hidden;margin-bottom:14px}
+.field label{display:block;padding:10px 16px 0;font-size:13px;color:var(--sub);font-weight:500}
+.field input,.field textarea{display:block;width:100%;border:0;background:none;padding:4px 16px 12px;font-size:17px;outline:none}
+.field textarea{resize:vertical;min-height:70px}
+.field+.field{margin-top:-6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px 4px 5px;border-radius:980px;background:var(--card);font-weight:500;border:1.5px solid transparent}
+.chip[aria-pressed=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--card))}
+.chip .ck{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px}
+.chip[aria-pressed=true] .ck{background:var(--blue);border-color:var(--blue);color:#fff}
+.lbl{font-size:13px;color:var(--sub);font-weight:500;margin:4px 4px 0}
+.sacts{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:80;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:980px;font-size:15px;font-weight:500;box-shadow:0 8px 30px rgba(0,0,0,.2);animation:fade .2s;max-width:90vw;text-align:center}
+.banner{font-size:14px;color:var(--sub);text-align:center;padding:8px 20px;background:var(--fill)}
+.load{text-align:center;color:var(--sub);padding:80px 20px}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@keyframes fade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="banner"></div>
+<div id="app"><div class="load">Chargement des listes…</div></div>
+<div id="layer"></div>
+<script>
+{
+const PAL=[["#ff3b30","#ff9f6b"],["#0071e3","#5ac8fa"],["#34c759","#a8e063"],["#af52de","#ff6fd8"],["#ff9500","#ffd60a"],["#5856d6","#64d2ff"],["#ff2d55","#ff8fab"],["#00a3a3","#6ee7d8"]];
+const S={membres:[],souhaits:[],cadeaux:[]};
+let store=null,me=null,ui={tab:"famille",membre:null},ready=false;
+try{me=localStorage.getItem("noel-moi")}catch(e){}
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const euro=n=>(n||n===0)&&n!==""?new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:Number(n)%1?2:0}).format(n):"";
+const M=id=>S.membres.find(m=>m.id===id);
+const nom=id=>M(id)?.nom||"Quelqu'un";
+const av=(id,cls="")=>{const m=M(id),i=m?.couleur??0,p=PAL[i%PAL.length];return `<span class="av ${cls}" style="--a:${p[0]};--b:${p[1]}">${esc((m?.nom||"?").trim().charAt(0).toUpperCase())}</span>`};
+const noms=ids=>{const n=ids.map(id=>id===me?"toi":nom(id));return n.length<2?n.join(""):n.slice(0,-1).join(", ")+" et "+n.at(-1)};
+const lien=u=>{u=String(u||"").trim();if(!u)return"";if(!/^https?:\/\//i.test(u))u="https://"+u;return /^https:\/\//i.test(u)?u:""};
+const lock=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>`;
+const gift=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9M12 8c-2-4-6-4-6-1.5S10 8 12 8zm0 0c2-4 6-4 6-1.5S14 8 12 8z"/></svg>`;
+
+function joursNoel(){const d=new Date(),y=d.getMonth()===11&&d.getDate()>25?d.getFullYear()+1:d.getFullYear();const t=new Date(y,11,25),a=new Date(d.getFullYear(),d.getMonth(),d.getDate());return Math.round((t-a)/864e5)}
+
+/* ---------- Données ---------- */
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
+function localStore(){
+  let d;try{d=JSON.parse(localStorage.getItem("noel-apercu"))}catch(e){}
+  d=d||{membres:[],souhaits:[],cadeaux:[]};let cb;
+  const save=()=>{try{localStorage.setItem("noel-apercu",JSON.stringify(d))}catch(e){}cb&&cb(structuredClone(d))};
+  return{watch(f){cb=f;f(structuredClone(d))},
+    set(c,id,o){d[c]=d[c].filter(x=>x.id!==id);d[c].push({...o,id});save()},
+    patch(c,id,p){const o=d[c].find(x=>x.id===id);if(o)Object.assign(o,p);save()},
+    del(c,id){d[c]=d[c].filter(x=>x.id!==id);save()}};
+}
+function dbStore(db){
+  return{watch(f){
+      const t=setTimeout(()=>{if(!ready){ready=true;render();toast("La connexion est lente…")}},10000);
+      for(const c of Object.keys(S)) db.collection(c).onSnapshot(snap=>{clearTimeout(t);const o={};o[c]=snap.docs.map(x=>({...x.data(),id:x.id}));f(o)},err=>{clearTimeout(t);console.error(err);toast("Impossible de lire les listes")});
+    },
+    set(c,id,o){return db.doc(c+"/"+id).set(o).catch(e=>{console.error(e);toast("Pas enregistré : tu n'as peut-être pas le droit de modifier")})},
+    patch(c,id,p){return db.doc(c+"/"+id).update(p).catch(e=>{console.error(e);toast("Pas enregistré")})},
+    del(c,id){return db.doc(c+"/"+id).delete().catch(e=>{console.error(e);toast("Pas supprimé")})}};
+}
+function onData(o){Object.assign(S,o);ready=true;if(me&&!M(me)&&S.membres.length&&!pendingMe)me=null;render()}
+let pendingMe=false;
+
+/* ---------- Écrans ---------- */
+function render(){
+  const app=document.getElementById("app");
+  if(!ready){app.innerHTML=`<div class="load">Chargement des listes…</div>`;return}
+  if(!me||!M(me)&&!pendingMe){app.innerHTML=vAccueil();return}
+  const v=ui.membre?vMembre(ui.membre):ui.tab==="liste"?vMaListe():ui.tab==="mes"?vMesCadeaux():vFamille();
+  app.innerHTML=`<header class="top"><div class="in"><b>Noël en famille</b><button data-a="moi" aria-label="Changer de personne">${av(me,"sm")}</button></div></header><main class="wrap">${v}</main>${vTabs()}`;
+}
+function vTabs(){
+  const t=[["famille","Famille",'<path d="M16 11a4 4 0 1 0-8 0M3 21c0-4 4-6 9-6s9 2 9 6"/><circle cx="12" cy="7" r="4"/>'],["liste","Ma liste",'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>'],["mes","Mes cadeaux",'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9M12 8c-2-4-6-4-6-1.5S10 8 12 8zm0 0c2-4 6-4 6-1.5S14 8 12 8z"/>']];
+  return `<nav class="tabs"><div class="in">${t.map(([k,l,p])=>`<button data-a="tab" data-v="${k}" aria-current="${ui.tab===k&&!ui.membre}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${p}</svg>${l}</button>`).join("")}</div></nav>`;
+}
+function vAccueil(){
+  const j=joursNoel();
+  return `<main class="wrap"><section class="hero"><h1>Noël en famille.</h1><p>Les listes de tout le monde, au même endroit. Et les surprises restent des surprises.</p><div class="count"><strong>${j===0?"Joyeux Noël":j}</strong><span>${j===0?"":j===1?"jour avant Noël":"jours avant Noël"}</span></div></section>
+  <h2>Qui es-tu ?</h2><div class="grid">${S.membres.slice().sort((a,b)=>a.nom.localeCompare(b.nom)).map(m=>`<button class="pick" data-a="choisir" data-id="${esc(m.id)}">${av(m.id,"lg")}${esc(m.nom)}</button>`).join("")}<button class="pick add" data-a="ajoutMembre" data-moi="1"><span class="av lg">+</span>${S.membres.length?"Je ne suis pas là":"Je commence"}</button></div></main>`;
+}
+function stats(id){const w=S.souhaits.filter(s=>s.de===id),g=S.cadeaux.filter(c=>c.pour===id&&c.pour!==me);const pris=w.filter(s=>g.some(c=>c.souhait===s.id)).length;return{w,g,pris}}
+function vFamille(){
+  const j=joursNoel(),autres=S.membres.filter(m=>m.id!==me).sort((a,b)=>a.nom.localeCompare(b.nom));
+  return `<section class="hero"><h1>Noël 2026.</h1><div class="count"><strong>${j}</strong><span>${j===1?"jour avant Noël":"jours avant Noël"}</span></div></section>
+  <h2>La famille</h2>${autres.length?`<div class="group">${autres.map(m=>{const s=stats(m.id);const pc=s.w.length?Math.round(s.pris/s.w.length*100):0;return `<button class="row" data-a="ouvrir" data-id="${esc(m.id)}">${av(m.id)}<span class="tx"><span class="t">${esc(m.nom)}</span><br><span class="s">${s.w.length} souhait${s.w.length>1?"s":""} · ${s.g.length} cadeau${s.g.length>1?"x":""} pris</span>${s.w.length?`<span class="prog"><i style="width:${pc}%"></i></span>`:""}</span><span class="chev">›</span></button>`}).join("")}</div>`:`<div class="empty"><b>Tu es le premier.</b>Ajoute les membres de la famille, ou partage le lien pour qu'ils s'inscrivent eux-mêmes.</div>`}
+  <p><button class="btn ghost" data-a="ajoutMembre">+ Ajouter quelqu'un</button></p>`;
+}
+function vMembre(id){
+  const m=M(id);if(!m){ui.membre=null;return vFamille()}
+  const {w,g}=stats(id);
+  const hors=g.filter(c=>!c.souhait||!w.some(s=>s.id===c.souhait));
+  return `<button class="back" data-a="retour">‹ Famille</button>
+  <div class="who">${av(id,"lg")}<div><h1>${esc(m.nom)}</h1><p>${w.length} souhait${w.length>1?"s":""} sur sa liste</p></div></div>
+  <div class="note">${lock}<span>${esc(m.nom)} ne voit pas les cadeaux pris pour sa liste. Le reste de la famille, si.</span></div>
+  <h2>Sa liste</h2>${w.length?w.sort((a,b)=>(a.cree||0)-(b.cree||0)).map(s=>{const c=g.find(x=>x.souhait===s.id);return vSouhait(s,c)}).join(""):`<div class="empty"><b>Pas encore de liste.</b>${esc(m.nom)} n'a rien ajouté pour l'instant. Tu peux quand même lui prendre un cadeau.</div>`}
+  <h2>Cadeaux hors liste</h2>${hors.map(vCadeau).join("")||`<p class="s" style="color:var(--sub);margin:0 4px 12px">Aucun pour l'instant.</p>`}
+  <button class="btn sec wide" data-a="nouveauCadeau" data-pour="${esc(id)}">${gift} Ajouter un cadeau pour ${esc(m.nom)}</button>`;
+}
+function liensMeta(s){const u=lien(s.lien);return [s.prix?esc(euro(s.prix)):"",u?`<a href="${esc(u)}" target="_blank" rel="noopener">Voir le lien ›</a>`:""].filter(Boolean).join("")}
+function vSouhait(s,c){
+  const meta=[s.prix?`<span>${esc(euro(s.prix))}</span>`:"",lien(s.lien)?`<a href="${esc(lien(s.lien))}" target="_blank" rel="noopener">Voir le lien ›</a>`:""].join("");
+  return `<div class="item"><div class="t">${esc(s.titre)}</div>${meta?`<div class="m">${meta}</div>`:""}${s.note?`<div class="n">${esc(s.note)}</div>`:""}
+  ${c?`<div class="taken"><span class="stack">${(c.avec||[]).map(p=>av(p,"xs")).join("")}</span>Pris par ${esc(noms(c.avec||[]))}</div><div class="acts">${(c.avec||[]).includes(me)?`<button class="btn sec" data-a="editCadeau" data-id="${esc(c.id)}">Modifier</button>`:`<button class="btn sec" data-a="rejoindre" data-id="${esc(c.id)}">Participer aussi</button>`}</div>`
+  :`<div class="acts"><button class="btn" data-a="prendre" data-id="${esc(s.id)}">Je le prends</button></div>`}</div>`;
+}
+function vCadeau(c){
+  const moi=(c.avec||[]).includes(me);
+  return `<div class="item"><div class="t">${esc(c.titre)}</div>${c.prix?`<div class="m"><span>${esc(euro(c.prix))}</span></div>`:""}${c.note?`<div class="n">${esc(c.note)}</div>`:""}
+  <div class="taken"><span class="stack">${(c.avec||[]).map(p=>av(p,"xs")).join("")}</span>Pris par ${esc(noms(c.avec||[]))}</div>
+  <div class="acts">${moi?`<button class="btn sec" data-a="editCadeau" data-id="${esc(c.id)}">Modifier</button>`:`<button class="btn sec" data-a="rejoindre" data-id="${esc(c.id)}">Participer aussi</button>`}</div></div>`;
+}
+function vMaListe(){
+  const w=S.souhaits.filter(s=>s.de===me).sort((a,b)=>(a.cree||0)-(b.cree||0));
+  return `<section class="hero"><h1>Ma liste.</h1><p>Toute la famille la voit. Ce qu'on te prend reste caché.</p></section>
+  <button class="btn wide" data-a="nouveauSouhait">+ Ajouter une envie</button><div style="height:16px"></div>
+  ${w.length?w.map(s=>`<div class="item"><div class="t">${esc(s.titre)}</div>${s.prix||lien(s.lien)?`<div class="m">${s.prix?`<span>${esc(euro(s.prix))}</span>`:""}${lien(s.lien)?`<a href="${esc(lien(s.lien))}" target="_blank" rel="noopener">Voir le lien ›</a>`:""}</div>`:""}${s.note?`<div class="n">${esc(s.note)}</div>`:""}<div class="acts"><button class="btn sec" data-a="editSouhait" data-id="${esc(s.id)}">Modifier</button></div></div>`).join(""):`<div class="empty"><b>Ta liste est vide.</b>Ajoute ce qui te ferait plaisir : un nom, un prix, un lien si tu en as un.</div>`}`;
+}
+function vMesCadeaux(){
+  const mine=S.cadeaux.filter(c=>(c.avec||[]).includes(me)&&c.pour!==me);
+  const part=mine.reduce((t,c)=>t+(Number(c.prix)||0)/((c.avec||[]).length||1),0);
+  const pour=[...new Set(mine.map(c=>c.pour))];
+  return `<section class="hero"><h1>Mes cadeaux.</h1><p>Ce que tu offres, seul ou à plusieurs.</p></section>
+  <div class="sum"><div><b>${mine.length}</b><span>cadeau${mine.length>1?"x":""}</span></div><div><b>${esc(euro(Math.round(part*100)/100)||"0 €")}</b><span>ta part estimée</span></div></div>
+  ${pour.length?pour.map(p=>`<h2>Pour ${esc(nom(p))}</h2>${mine.filter(c=>c.pour===p).map(c=>{const n=(c.avec||[]).length;const autres=(c.avec||[]).filter(x=>x!==me);return `<div class="item"><div class="t">${esc(c.titre)}</div><div class="m">${c.prix?`<span>${esc(euro(c.prix))}${n>1?` · ta part ${esc(euro(Math.round(c.prix/n*100)/100))}`:""}</span>`:""}<span>${autres.length?"avec "+esc(noms(autres)):"seul"}</span></div><div class="acts"><button class="btn sec" data-a="editCadeau" data-id="${esc(c.id)}">Modifier</button></div></div>`}).join("")}`).join(""):`<div style="height:16px"></div><div class="empty"><b>Rien pour l'instant.</b>Va dans Famille, ouvre la liste de quelqu'un et touche « Je le prends ».</div>`}`;
+}
+
+/* ---------- Fiches ---------- */
+function sheet(html){const l=document.getElementById("layer");l.innerHTML=`<div class="scrim" data-a="fermer"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div></div>`;const f=l.querySelector("input");if(f&&matchMedia("(min-width:700px)").matches)f.focus()}
+function close(){document.getElementById("layer").innerHTML=""}
+let draft=null;
+function fMembre(moi){
+  sheet(`<form id="fm"><h3>${moi?"Bienvenue":"Ajouter quelqu'un"}</h3><p class="sub">${moi?"Écris ton prénom tel que la famille t'appelle.":"Pour qu'on puisse lui prendre des cadeaux, même sans liste."}</p>
+  <div class="field"><label for="n">Prénom ou surnom</label><input id="n" name="nom" required maxlength="30" autocomplete="given-name" placeholder="${moi?"Julien":"Mamie"}"></div>
+  <div class="sacts"><button class="btn wide">${moi?"C'est moi":"Ajouter"}</button><button type="button" class="btn ghost" data-a="fermer">Annuler</button></div></form>`);
+  document.getElementById("fm").onsubmit=e=>{e.preventDefault();const n=e.target.nom.value.trim();if(!n)return;
+    if(S.membres.some(m=>m.nom.toLowerCase()===n.toLowerCase())){toast(n+" est déjà dans la famille");return}
+    const id=uid();store.set("membres",id,{nom:n,couleur:S.membres.length%PAL.length,cree:Date.now()});
+    if(moi){me=id;pendingMe=true;try{localStorage.setItem("noel-moi",id)}catch(e){}setTimeout(()=>pendingMe=false,8000)}
+    close();render();toast(moi?"Bienvenue "+n:n+" a été ajouté")};
+}
+function fSouhait(s){
+  sheet(`<form id="fs"><h3>${s?"Modifier l'envie":"Nouvelle envie"}</h3><p class="sub">Visible par toute la famille.</p>
+  <div class="field"><label for="t">Quoi ?</label><input id="t" name="titre" required maxlength="80" value="${esc(s?.titre)}" placeholder="Casque sans fil"></div>
+  <div class="field"><label for="p">Prix (environ, €)</label><input id="p" name="prix" inputmode="decimal" value="${esc(s?.prix)}" placeholder="120"></div>
+  <div class="field"><label for="l">Lien</label><input id="l" name="lien" type="url" inputmode="url" value="${esc(s?.lien)}" placeholder="https://…"></div>
+  <div class="field"><label for="no">Précisions</label><textarea id="no" name="note" maxlength="300" placeholder="Taille, couleur, modèle…">${esc(s?.note)}</textarea></div>
+  <div class="sacts"><button class="btn wide">${s?"Enregistrer":"Ajouter à ma liste"}</button>${s?`<button type="button" class="btn danger" data-a="supSouhait" data-id="${esc(s.id)}">Retirer de ma liste</button>`:""}<button type="button" class="btn ghost" data-a="fermer">Annuler</button></div></form>`);
+  document.getElementById("fs").onsubmit=e=>{e.preventDefault();const f=e.target,o={titre:f.titre.value.trim(),prix:prix(f.prix.value),lien:f.lien.value.trim(),note:f.note.value.trim()};if(!o.titre)return;
+    if(s)store.patch("souhaits",s.id,o);else store.set("souhaits",uid(),{...o,de:me,cree:Date.now()});close();toast(s?"Envie modifiée":"Ajoutée à ta liste")};
+}
+const prix=v=>{v=String(v).replace(",",".").replace(/[^\d.]/g,"");const n=parseFloat(v);return isNaN(n)?"":Math.round(n*100)/100};
+function fCadeau(c,pour,souhait){
+  const ed=!!c;c=c||{titre:souhait?.titre||"",prix:souhait?.prix??"",note:"",avec:[me],pour,souhait:souhait?.id||""};
+  draft={...c,avec:[...(c.avec||[])]};
+  const p=M(c.pour);
+  const membres=S.membres.filter(m=>m.id!==c.pour).sort((a,b)=>a.id===me?-1:b.id===me?1:a.nom.localeCompare(b.nom));
+  sheet(`<form id="fc"><h3>${ed?"Le cadeau":"Cadeau pour "+esc(p?.nom||"")}</h3><p class="sub">${lock.replace('width="16"','width="13"').replace('height="16"','height="13"')} ${esc(p?.nom||"")} ne le verra pas.</p>
+  <div class="field"><label for="ct">Ce que vous offrez</label><input id="ct" name="titre" required maxlength="80" value="${esc(c.titre)}" placeholder="Coffret parfum"></div>
+  <div class="field"><label for="cp">Prix total (€)</label><input id="cp" name="prix" inputmode="decimal" value="${esc(c.prix)}" placeholder="60"></div>
+  <div class="field"><label for="cn">Note pour les autres</label><textarea id="cn" name="note" maxlength="300" placeholder="Acheté chez…, je m'occupe de l'emballage">${esc(c.note)}</textarea></div>
+  <div class="lbl">Qui participe ? Ajoute des personnes pour un cadeau groupé.</div>
+  <div class="chips">${membres.map(m=>`<button type="button" class="chip" data-a="chip" data-id="${esc(m.id)}" aria-pressed="${draft.avec.includes(m.id)}">${av(m.id,"sm")}${m.id===me?"Moi":esc(m.nom)}<span class="ck">✓</span></button>`).join("")}</div>
+  <div class="sacts"><button class="btn wide">${ed?"Enregistrer":"Valider le cadeau"}</button>${ed?`<button type="button" class="btn danger" data-a="supCadeau" data-id="${esc(c.id)}">Supprimer ce cadeau</button>`:""}<button type="button" class="btn ghost" data-a="fermer">Annuler</button></div></form>`);
+  document.getElementById("fc").onsubmit=e=>{e.preventDefault();const f=e.target;if(!draft.avec.length){toast("Choisis au moins une personne");return}
+    const o={titre:f.titre.value.trim(),prix:prix(f.prix.value),note:f.note.value.trim(),avec:draft.avec};if(!o.titre)return;
+    if(ed)store.patch("cadeaux",c.id,o);else store.set("cadeaux",uid(),{...o,pour:c.pour,souhait:c.souhait,par:me,cree:Date.now()});
+    close();toast(o.avec.length>1?"Cadeau groupé enregistré":"Cadeau enregistré")};
+}
+function fMoi(){
+  sheet(`<h3>${esc(nom(me))}</h3><p class="sub">Sur ce téléphone, tu es connecté en tant que ${esc(nom(me))}.</p>
+  <div class="sacts"><button class="btn sec wide" data-a="renommer">Changer mon prénom</button><button class="btn sec wide" data-a="changer">Ce n'est pas moi</button><button class="btn ghost" data-a="fermer">Fermer</button></div>`);
+}
+function fRenommer(){
+  sheet(`<form id="fr"><h3>Mon prénom</h3><div class="field" style="margin-top:14px"><label for="rn">Prénom ou surnom</label><input id="rn" name="nom" required maxlength="30" value="${esc(nom(me))}"></div><div class="sacts"><button class="btn wide">Enregistrer</button><button type="button" class="btn ghost" data-a="fermer">Annuler</button></div></form>`);
+  document.getElementById("fr").onsubmit=e=>{e.preventDefault();const n=e.target.nom.value.trim();if(n)store.patch("membres",me,{nom:n});close()};
+}
+function confirmer(t,txt,ok){sheet(`<h3>${t}</h3><p class="sub">${txt}</p><div class="sacts"><button class="btn wide" style="background:var(--red)" data-a="ok">Supprimer</button><button class="btn ghost" data-a="fermer">Annuler</button></div>`);document.querySelector("[data-a=ok]").onclick=()=>{ok();close()}}
+
+/* ---------- Actions ---------- */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+  if(a==="fermer"){if(b.classList.contains("scrim")&&e.target!==b)return;close();return}
+  if(a==="tab"){ui.tab=b.dataset.v;ui.membre=null;render();scrollTo(0,0)}
+  else if(a==="ouvrir"){ui.membre=id;render();scrollTo(0,0)}
+  else if(a==="retour"){ui.membre=null;render()}
+  else if(a==="choisir"){me=id;try{localStorage.setItem("noel-moi",id)}catch(e){}render();toast("Salut "+nom(id))}
+  else if(a==="ajoutMembre")fMembre(!!b.dataset.moi);
+  else if(a==="moi")fMoi();
+  else if(a==="changer"){me=null;try{localStorage.removeItem("noel-moi")}catch(e){}close();ui={tab:"famille",membre:null};render()}
+  else if(a==="renommer")fRenommer();
+  else if(a==="nouveauSouhait")fSouhait();
+  else if(a==="editSouhait")fSouhait(S.souhaits.find(s=>s.id===id));
+  else if(a==="supSouhait")confirmer("Retirer cette envie ?","Elle disparaîtra de ta liste.",()=>{store.del("souhaits",id);toast("Envie retirée")});
+  else if(a==="prendre"){const s=S.souhaits.find(x=>x.id===id);if(s)fCadeau(null,s.de,s)}
+  else if(a==="nouveauCadeau")fCadeau(null,b.dataset.pour);
+  else if(a==="editCadeau")fCadeau(S.cadeaux.find(c=>c.id===id));
+  else if(a==="supCadeau")confirmer("Supprimer ce cadeau ?","Il ne sera plus marqué comme pris, pour personne.",()=>{store.del("cadeaux",id);toast("Cadeau supprimé")});
+  else if(a==="rejoindre"){const c=S.cadeaux.find(x=>x.id===id);if(c&&!(c.avec||[]).includes(me)){store.patch("cadeaux",id,{avec:[...(c.avec||[]),me]});toast("Tu participes à ce cadeau")}}
+  else if(a==="chip"){const i=draft.avec.indexOf(id);i<0?draft.avec.push(id):draft.avec.splice(i,1);b.setAttribute("aria-pressed",i<0)}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+
+/* ---------- Démarrage ---------- */
+let started=false;
+function start(s,apercu){if(started)return;started=true;store=s;if(apercu)document.getElementById("banner").innerHTML=`<div class="banner">Aperçu : les listes sont gardées sur cet appareil seulement.</div>`;store.watch(onData)}
+const FB={apiKey:"AIzaSyCKd-pK2oxYtnfUyl8FbIC3NyVIfRDBUPQ",authDomain:"quiesthitler.firebaseapp.com",projectId:"quiesthitler",storageBucket:"quiesthitler.firebasestorage.app",messagingSenderId:"606930478928",appId:"1:606930478928:web:513f27c88dbc31be2cae55"};
+async function fbStore(){
+  const V="https://www.gstatic.com/firebasejs/10.12.2/";
+  const [{initializeApp},{getAuth,signInAnonymously},F]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
+  const app=initializeApp(FB,"noel");await signInAnonymously(getAuth(app));
+  const db=F.initializeFirestore(app,{experimentalForceLongPolling:true});
+  const col=c=>"noel_"+c;
+  return{watch(f){
+      const t=setTimeout(()=>{if(!ready){ready=true;render();toast("La connexion est lente…")}},10000);
+      for(const c of Object.keys(S)) F.onSnapshot(F.collection(db,col(c)),snap=>{clearTimeout(t);const o={};o[c]=snap.docs.map(x=>({...x.data(),id:x.id}));f(o)},err=>{clearTimeout(t);console.error(err);toast("Impossible de lire les listes")});
+    },
+    set(c,id,o){return F.setDoc(F.doc(db,col(c),id),o).catch(e=>{console.error(e);toast("Pas enregistré, réessaie")})},
+    patch(c,id,p){return F.updateDoc(F.doc(db,col(c),id),p).catch(e=>{console.error(e);toast("Pas enregistré, réessaie")})},
+    del(c,id){return F.deleteDoc(F.doc(db,col(c),id)).catch(e=>{console.error(e);toast("Pas supprimé, réessaie")})}};
+}
+if(/github\.io$/.test(location.hostname)||location.search.includes("fb")){
+  fbStore().then(s=>start(s)).catch(e=>{console.error(e);document.getElementById("app").innerHTML=`<div class="load">Connexion impossible. Vérifie ta connexion internet puis recharge la page.</div>`});
+} else {
+const fallback=setTimeout(()=>start(localStore(),true),6000);
+if(window.claude?.use){window.claude.use("db").then(db=>{clearTimeout(fallback);if(db)start(dbStore(db));else start(localStore(),true)}).catch(()=>{clearTimeout(fallback);start(localStore(),true)})}
+else{clearTimeout(fallback);start(localStore(),true)}
+}
+}
+</script>
+</body>
+</html>
